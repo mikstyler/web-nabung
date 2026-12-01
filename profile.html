@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Profile</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0a0a0c;
+      --card-bg: #141419;
+      --accent-red: #ff2a4b;
+      --accent-glow: rgba(255, 42, 75, 0.4);
+      --text-main: #ffffff;
+      --text-muted: #8e8e98;
+      --border-color: rgba(255, 42, 75, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 16px 96px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent-red);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .row strong {
+      color: #fff;
+    }
+
+    .btn-sub {
+      margin-top: 6px;
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 42, 75, 0.16);
+      border: 1px solid var(--border-color);
+      color: #ff2a4b;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 420px;
+      height: 64px;
+      background: rgba(20, 20, 26, 0.96);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 0 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-item {
+      text-decoration: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      color: var(--accent-red);
+    }
+
+    .nav-pola-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-pola-btn {
+      text-decoration: none;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ff2e4f, #c91130);
+      border: 3px solid #0a0a0c;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transform: translateY(-14px);
+      box-shadow: 0 0 22px var(--accent-glow), 0 8px 18px rgba(0, 0, 0, 0.6);
+    }
+
+    .nav-pola-btn .pola-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-pola-btn .pola-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+
+    .dev-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .dev-modal-backdrop.show {
+      display: flex;
+    }
+
+    .dev-modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(145deg, #191922, #111116);
+      border: 1px solid rgba(255, 42, 75, 0.4);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(255, 42, 75, 0.22);
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .dev-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--accent-red);
+      background: rgba(255, 42, 75, 0.14);
+      border: 1px solid rgba(255, 42, 75, 0.35);
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+
+    .dev-modal-box h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .dev-modal-box p {
+      font-size: 13px;
+      color: #9a9aa6;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .dev-btn-close {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ff1e42, #d41434);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="title">👤 PROFILE</div>
+    </div>
+
+    <div class="card">
+      <div class="row">Nama: <strong id="p-name">Guest</strong></div>
+      <div class="row">Username: <strong id="p-user">-</strong></div>
+      <div class="row">Telegram ID: <strong id="p-id">-</strong></div>
+      <button class="btn-sub" type="button" onclick="showDevPopup('Detail Akun & Saldo')">DETAIL AKUN</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <a class="nav-item" href="loading.html?next=index.html"><span class="nav-icon">🏠</span><span>Home</span></a>
+      <a class="nav-item" href="loading.html?next=riwayat.html"><span class="nav-icon">🕒</span><span>Riwayat</span></a>
+      <div class="nav-pola-wrap">
+        <a class="nav-pola-btn" href="loading.html?next=pola.html"><span class="pola-icon">🎯</span><span class="pola-label">POLA</span></a>
+      </div>
+      <a class="nav-item" href="loading.html?next=tarik.html"><span class="nav-icon">💸</span><span>Tarik</span></a>
+      <a class="nav-item active" href="profile.html"><span class="nav-icon">👤</span><span>Profile</span></a>
+    </nav>
+  </div>
+
+  <div class="dev-modal-backdrop" id="dev-modal" onclick="closeDevPopup(event)">
+    <div class="dev-modal-box">
+      <div class="dev-badge">🚧 DALAM PENGEMBANGAN</div>
+      <h3 id="dev-feature-title">Detail Akun</h3>
+      <p>Fitur ini masih dalam pengembangan dan akan segera hadir di update berikutnya.</p>
+      <button class="dev-btn-close" type="button" onclick="closeDevPopup()">MENGERTI</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const u = tg.initDataUnsafe?.user;
+    if (u) {
+      document.getElementById("p-name").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ") || "User";
+      document.getElementById("p-user").textContent = u.username ? "@" + u.username : "-";
+      document.getElementById("p-id").textContent = u.id || "-";
+    }
+
+    function showDevPopup(featureName = "Fitur Ini") {
+      document.getElementById("dev-feature-title").textContent = featureName;
+      document.getElementById("dev-modal").classList.add("show");
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
+    }
+
+    function closeDevPopup(event) {
+      if (event && event.target && event.target.id !== "dev-modal") return;
+      document.getElementById("dev-modal").classList.remove("show");
+    }
+  </script>
+</body>
+</html>
