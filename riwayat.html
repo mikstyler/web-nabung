@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Riwayat</title>
+  <title>Riwayat Transaksi</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -25,12 +25,12 @@
     }
 
     body {
-      background: var(--bg-dark);
+      background-color: var(--bg-dark);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px 16px 96px;
+      padding: 16px 16px 104px;
     }
 
     .container {
@@ -55,33 +55,99 @@
       font-size: 15px;
       font-weight: 800;
       color: var(--accent-red);
+      text-shadow: 0 0 12px var(--accent-glow);
     }
 
-    .empty-card {
-      background: linear-gradient(145deg, #181820, #111116);
-      border: 1px dashed var(--border-color);
-      border-radius: 18px;
-      padding: 36px 20px;
-      text-align: center;
+    .btn-refresh {
+      border: 1px solid var(--border-color);
+      background: #1c1c24;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .history-list {
       display: flex;
       flex-direction: column;
+      gap: 9px;
+    }
+
+    .tx-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
 
-    .empty-icon {
-      font-size: 32px;
+    .tx-left strong {
+      display: block;
+      font-size: 13px;
+      color: #ffffff;
+      margin-bottom: 3px;
     }
 
-    .empty-card h3 {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .empty-card p {
-      font-size: 12px;
+    .tx-left span {
+      display: block;
+      font-size: 11px;
       color: var(--text-muted);
-      line-height: 1.5;
+      line-height: 1.35;
+    }
+
+    .tx-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .tx-amount {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .status-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    .st-proses {
+      background: rgba(245, 185, 33, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 185, 33, 0.4);
+    }
+
+    .st-berhasil {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .st-ditolak {
+      background: rgba(255, 42, 75, 0.16);
+      color: #fb7185;
+      border: 1px solid rgba(255, 42, 75, 0.4);
+    }
+
+    .empty-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
     }
 
     .bottom-nav-wrap {
@@ -146,7 +212,7 @@
       border-radius: 50%;
       background: linear-gradient(145deg, #ff2e4f, #c91130);
       border: 3px solid #0a0a0c;
-      color: #fff;
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -171,14 +237,11 @@
 <body>
   <div class="container">
     <div class="top-bar">
-      <div class="title">🕒 RIWAYAT</div>
+      <div class="title">🕒 RIWAYAT TRANSAKSI</div>
+      <button type="button" class="btn-refresh" onclick="loadTransactions()">🔄 Cek Status</button>
     </div>
 
-    <div class="empty-card">
-      <div class="empty-icon">📭</div>
-      <h3>Belum Ada Riwayat</h3>
-      <p>Data riwayat aktivitas akan tampil di sini setelah fitur dihubungkan.</p>
-    </div>
+    <div class="history-list" id="history-list"></div>
   </div>
 
   <div class="bottom-nav-wrap">
@@ -197,6 +260,62 @@
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
+
+    // Isi dengan URL HTTPS server bot kamu jika sudah aktif, contoh: "https://api-dadugo.domainkamu.com"
+    const BOT_API_URL = "";
+    const WD_STORAGE_KEY = "dadugo_withdrawals_v1";
+    const userId = String(tg.initDataUnsafe?.user?.id || "8945118379");
+
+    function badgeClass(status) {
+      if (status === "Berhasil") return "st-berhasil";
+      if (status === "Ditolak") return "st-ditolak";
+      return "st-proses";
+    }
+
+    function renderList(items) {
+      const listEl = document.getElementById("history-list");
+      if (!items || !items.length) {
+        listEl.innerHTML = `<div class="empty-card">Belum ada riwayat transaksi.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => `
+        <div class="tx-card">
+          <div class="tx-left">
+            <strong>Tarik ${item.wallet} • ${item.accountName}</strong>
+            <span>No: ${item.accountNumber} • ${item.time || ""}</span>
+          </div>
+          <div class="tx-right">
+            <span class="tx-amount">Rp ${Number(item.amount || 0).toLocaleString("id-ID")}</span>
+            <span class="status-badge ${badgeClass(item.status)}">${item.status || "Proses"}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadTransactions() {
+      let localItems = [];
+      try {
+        const raw = localStorage.getItem(WD_STORAGE_KEY);
+        if (raw) localItems = JSON.parse(raw);
+      } catch {}
+
+      renderList(localItems);
+
+      if (!BOT_API_URL) return;
+      try {
+        const res = await fetch(`${BOT_API_URL}/api/withdrawals?id=${encodeURIComponent(userId)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.status && Array.isArray(data.withdrawals)) {
+          try { localStorage.setItem(WD_STORAGE_KEY, JSON.stringify(data.withdrawals)); } catch {}
+          renderList(data.withdrawals);
+        }
+      } catch {}
+    }
+
+    loadTransactions();
+    setInterval(loadTransactions, 8000);
   </script>
 </body>
 </html>
