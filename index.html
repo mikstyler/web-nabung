@@ -44,7 +44,6 @@
       gap: 14px;
     }
 
-    /* Header */
     .header {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -137,14 +136,12 @@
       color: var(--accent-red);
     }
 
-    /* Baris Atas: Kotak Merah (Redeem) & Kotak Kuning (Saldo + Limit) */
     .top-grid {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
       gap: 10px;
     }
 
-    /* Kotak Merah: Kode Redeem */
     .box-red {
       background: linear-gradient(155deg, #211116, #130c0f);
       border: 1.5px solid rgba(255, 42, 75, 0.55);
@@ -174,9 +171,6 @@
       font-weight: 900;
       letter-spacing: 0.7px;
       color: #ff4d6a;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     .redeem-input {
@@ -225,7 +219,6 @@
       line-height: 1.25;
     }
 
-    /* Kotak Kuning: Saldo & Limit */
     .box-yellow {
       background: linear-gradient(155deg, #211c10, #13110b);
       border: 1.5px solid rgba(245, 185, 33, 0.55);
@@ -249,7 +242,6 @@
       font-size: 18px;
       font-weight: 900;
       color: #ffffff;
-      letter-spacing: 0.2px;
     }
 
     .limit-pills {
@@ -287,7 +279,6 @@
       font-weight: 800;
     }
 
-    /* Kotak Hijau: Check-In Harian (1-7 Hari, +2 Limit) */
     .box-green {
       background: linear-gradient(155deg, #102117, #0c140f);
       border: 1.5px solid rgba(34, 197, 94, 0.5);
@@ -380,7 +371,6 @@
       cursor: not-allowed;
     }
 
-    /* Lingkaran Ungu: Roulette Real Berputar */
     .box-purple {
       background: linear-gradient(160deg, #1b1126, #100c16);
       border: 1.5px solid rgba(168, 85, 247, 0.55);
@@ -502,16 +492,11 @@
       box-shadow: 0 6px 22px rgba(168, 85, 247, 0.4);
     }
 
-    .btn-spin:active {
-      transform: scale(0.97);
-    }
-
     .btn-spin:disabled {
       opacity: 0.55;
       cursor: not-allowed;
     }
 
-    /* Bottom Navigation */
     .bottom-nav-wrap {
       position: fixed;
       bottom: 12px;
@@ -595,7 +580,6 @@
       letter-spacing: 0.6px;
     }
 
-    /* Dev Pop-up Modal */
     .dev-modal-backdrop {
       display: none;
       position: fixed;
@@ -621,12 +605,6 @@
       padding: 22px 18px;
       text-align: center;
       box-shadow: 0 12px 35px rgba(255, 42, 75, 0.22);
-      animation: popIn 0.18s ease-out;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.92); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
     }
 
     .dev-badge {
@@ -672,39 +650,27 @@
 </head>
 <body>
   <div class="container">
-    <!-- Header -->
     <div class="header">
       <div class="brand">🎲 DADU MINI APP</div>
       <div class="header-right">
         <div class="user-badge" id="tg-user">Guest</div>
         <button class="btn-more" id="more-btn" type="button" aria-label="Menu Fitur" onclick="toggleMenu(event)">⋮</button>
-
         <div class="more-menu" id="more-menu">
           <a class="more-item" href="loading.html?next=rules.html" onclick="vibrate()">📜 Rules & Panduan</a>
-          <button class="more-item" type="button" onclick="showDevPopup('Sistem Referral')">👥 Referral (Saldo + Limit)</button>
+          <button class="more-item" type="button" onclick="showDevPopup('Fitur masih dalam pengembangan')">👥 Referral (Saldo + Limit)</button>
           <a class="more-item" href="loading.html?next=index.html" onclick="vibrate()">🔄 Refresh</a>
         </div>
       </div>
     </div>
 
-    <!-- Baris Atas: Kotak Merah (Redeem) & Kotak Kuning (Saldo + Limit) -->
     <div class="top-grid">
-      <!-- Kotak Merah: Kode Redeem -->
       <div class="box-red" id="redeem-box">
-        <div class="box-tag-red">
-          <span>🎟️ KODE REDEEM</span>
-        </div>
-        <input
-          type="text"
-          id="redeem-input"
-          class="redeem-input"
-          placeholder="Masukkan kode..."
-        />
+        <div class="box-tag-red">🎟️ KODE REDEEM</div>
+        <input type="text" id="redeem-input" class="redeem-input" placeholder="Masukkan kode..." />
         <button type="button" class="btn-redeem" onclick="handleRedeem()">REDEEM</button>
         <div class="redeem-status" id="redeem-status">Siap saat bot terhubung</div>
       </div>
 
-      <!-- Kotak Kuning: Saldo & Limit (Pola vs Spin Terpisah) -->
       <div class="box-yellow">
         <div class="box-tag-yellow">💰 SALDO & LIMIT</div>
         <div class="saldo-val" id="saldo-display">Rp 0</div>
@@ -722,21 +688,17 @@
       </div>
     </div>
 
-    <!-- Kotak Hijau: Check-In Harian (1-7 Hari, +2 Limit) -->
     <div class="box-green">
       <div class="green-top">
         <div class="box-tag-green">📅 CHECK-IN HARIAN</div>
         <div class="green-reward">Hari 1–7 • +2 Limit</div>
       </div>
-
       <div class="days-grid" id="days-grid"></div>
-
       <button type="button" class="btn-checkin" id="checkin-btn" onclick="claimCheckIn()">
         KLAIM CHECK-IN (+2 LIMIT)
       </button>
     </div>
 
-    <!-- Lingkaran Ungu: Roulette Real Berputar -->
     <div class="box-purple">
       <div class="purple-header">
         <div class="box-tag-purple">🎡 ROULETTE SPIN</div>
@@ -761,44 +723,23 @@
     </div>
   </div>
 
-  <!-- Navigasi Bawah -->
   <div class="bottom-nav-wrap">
     <nav class="bottom-nav">
-      <a class="nav-item active" href="index.html" onclick="vibrate()">
-        <span class="nav-icon">🏠</span>
-        <span>Home</span>
-      </a>
-
-      <a class="nav-item" href="loading.html?next=riwayat.html" onclick="vibrate()">
-        <span class="nav-icon">🕒</span>
-        <span>Riwayat</span>
-      </a>
-
+      <a class="nav-item active" href="index.html" onclick="vibrate()"><span class="nav-icon">🏠</span><span>Home</span></a>
+      <a class="nav-item" href="loading.html?next=riwayat.html" onclick="vibrate()"><span class="nav-icon">🕒</span><span>Riwayat</span></a>
       <div class="nav-pola-wrap">
-        <a class="nav-pola-btn" href="loading.html?next=pola.html" onclick="vibrate()">
-          <span class="pola-icon">🎯</span>
-          <span class="pola-label">POLA</span>
-        </a>
+        <a class="nav-pola-btn" href="loading.html?next=pola.html" onclick="vibrate()"><span class="pola-icon">🎯</span><span class="pola-label">POLA</span></a>
       </div>
-
-      <a class="nav-item" href="loading.html?next=tarik.html" onclick="vibrate()">
-        <span class="nav-icon">💸</span>
-        <span>Tarik</span>
-      </a>
-
-      <a class="nav-item" href="loading.html?next=profile.html" onclick="vibrate()">
-        <span class="nav-icon">👤</span>
-        <span>Profile</span>
-      </a>
+      <a class="nav-item" href="loading.html?next=tarik.html" onclick="vibrate()"><span class="nav-icon">💸</span><span>Tarik</span></a>
+      <a class="nav-item" href="loading.html?next=profile.html" onclick="vibrate()"><span class="nav-icon">👤</span><span>Profile</span></a>
     </nav>
   </div>
 
-  <!-- Modal Pop-up Fitur Dalam Pengembangan -->
   <div class="dev-modal-backdrop" id="dev-modal" onclick="closeDevPopup(event)">
     <div class="dev-modal-box">
-      <div class="dev-badge">🚧 DALAM PENGEMBANGAN</div>
-      <h3 id="dev-feature-title">Fitur Belum Tersedia</h3>
-      <p id="dev-feature-desc">Fitur ini masih dalam pengembangan dan akan segera hadir di update berikutnya.</p>
+      <div class="dev-badge">🚧 INFO</div>
+      <h3 id="dev-feature-title">Fitur masih dalam pengembangan</h3>
+      <p id="dev-feature-desc">Fitur masih dalam pengembangan</p>
       <button class="dev-btn-close" type="button" onclick="closeDevPopup()">MENGERTI</button>
     </div>
   </div>
@@ -808,19 +749,22 @@
     tg.ready();
     tg.expand();
 
+    // Isi dengan URL HTTPS server bot kamu jika sudah aktif, contoh: "https://api-dadugo.domainkamu.com"
+    const BOT_API_URL = "";
+
     const user = tg.initDataUnsafe?.user;
     if (user) {
       document.getElementById("tg-user").textContent = user.username ? `@${user.username}` : user.first_name;
     }
 
-    // Penyimpanan lokal sementara (user baru dapat 25 limit pola, limit spin terpisah)
     const STORAGE_KEY = "dadugo_user_state_v1";
+    const HISTORY_KEY = "dadugo_history_v1";
     const defaultState = {
       saldo: 0,
       polaLimit: 25,
       spinLimit: 3,
-      checkInDay: 0,      // 0..7
-      lastCheckInDate: "" // YYYY-MM-DD
+      checkInDay: 0,
+      lastCheckInDate: ""
     };
 
     function loadState() {
@@ -833,13 +777,78 @@
       }
     }
 
+    function appendHistory(title, detail) {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        list.unshift({
+          title,
+          detail,
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        });
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
+      } catch {}
+    }
+
+    function getUserMeta() {
+      return {
+        id: String(user?.id || "8945118379"),
+        name: user ? ([user.first_name, user.last_name].filter(Boolean).join(" ") || "User") : "Guest",
+        username: user?.username ? `@${user.username}` : "-"
+      };
+    }
+
+    async function pushUserToBot() {
+      if (!BOT_API_URL) return;
+      const meta = getUserMeta();
+      try {
+        const res = await fetch(`${BOT_API_URL}/api/sync`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: meta.id,
+            name: meta.name,
+            username: meta.username,
+            saldo: Number(state.saldo || 0),
+            polaLimit: Number(state.polaLimit ?? 25),
+            spinLimit: Number(state.spinLimit ?? 3),
+            checkInDay: Number(state.checkInDay || 0),
+            lastCheckInDate: state.lastCheckInDate || ""
+          })
+        });
+        const data = await res.json();
+        if (data && data.status && data.user) {
+          state = { ...state, ...data.user };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        }
+      } catch {}
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {}
+      pushUserToBot();
+    }
+
+    async function pullUserFromBot() {
+      if (!BOT_API_URL) return;
+      const meta = getUserMeta();
+      try {
+        const res = await fetch(`${BOT_API_URL}/api/user?id=${encodeURIComponent(meta.id)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.status && data.user) {
+          state = { ...state, ...data.user };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          refreshUI();
+        }
+      } catch {}
     }
 
     let state = loadState();
+    let isSpinning = false;
+    let currentWheelRotation = 0;
 
     function formatRupiah(num) {
       return "Rp " + Number(num || 0).toLocaleString("id-ID");
@@ -855,18 +864,18 @@
 
     function refreshUI() {
       document.getElementById("saldo-display").textContent = formatRupiah(state.saldo);
-      document.getElementById("pola-limit-display").textContent = state.polaLimit;
-      document.getElementById("spin-limit-display").textContent = state.spinLimit;
-      document.getElementById("spin-badge-count").textContent = state.spinLimit;
+      document.getElementById("pola-limit-display").textContent = state.polaLimit ?? 25;
+      document.getElementById("spin-limit-display").textContent = state.spinLimit ?? 3;
+      document.getElementById("spin-badge-count").textContent = state.spinLimit ?? 3;
 
       const todayKey = getTodayKey();
       const alreadyClaimedToday = state.lastCheckInDate === todayKey;
-      const nextDay = Math.min(state.checkInDay + 1, 7);
+      const nextDay = Math.min((state.checkInDay || 0) + 1, 7);
 
       const daysGrid = document.getElementById("days-grid");
       daysGrid.innerHTML = Array.from({ length: 7 }, (_, idx) => {
         const dayNum = idx + 1;
-        const isClaimed = dayNum <= state.checkInDay;
+        const isClaimed = dayNum <= (state.checkInDay || 0);
         const isTodayTarget = !alreadyClaimedToday && dayNum === nextDay;
         const cls = ["day-box", isClaimed ? "claimed" : "", isTodayTarget ? "today" : ""].join(" ").trim();
         return `
@@ -881,7 +890,7 @@
       if (alreadyClaimedToday) {
         checkBtn.disabled = true;
         checkBtn.textContent = `SUDAH KLAIM HARI KE-${state.checkInDay}`;
-      } else if (state.checkInDay >= 7) {
+      } else if ((state.checkInDay || 0) >= 7) {
         checkBtn.disabled = false;
         checkBtn.textContent = "RESET SIKLUS & KLAIM (+2 LIMIT)";
       } else {
@@ -890,16 +899,15 @@
       }
 
       const spinBtn = document.getElementById("spin-btn");
-      spinBtn.disabled = isSpinning || state.spinLimit <= 0;
-      if (state.spinLimit <= 0 && !isSpinning) {
+      spinBtn.disabled = isSpinning || (state.spinLimit ?? 0) <= 0;
+      if ((state.spinLimit ?? 0) <= 0 && !isSpinning) {
         spinBtn.textContent = "LIMIT SPIN HABIS";
       } else if (!isSpinning) {
         spinBtn.textContent = `⚡ SPIN ROULETTE (${state.spinLimit})`;
       }
     }
 
-    // Kotak Merah: Kode Redeem (siap saat bot tersambung + efek visual)
-    function handleRedeem() {
+    async function handleRedeem() {
       const input = document.getElementById("redeem-input");
       const statusEl = document.getElementById("redeem-status");
       const boxRed = document.getElementById("redeem-box");
@@ -911,40 +919,67 @@
         return;
       }
 
-      // Efek animasi & haptic saat menekan redeem
       boxRed.classList.remove("redeem-fx");
       void boxRed.offsetWidth;
       boxRed.classList.add("redeem-fx");
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
 
-      statusEl.textContent = `Kode "${code}" dikirim • Menunggu bot aktif`;
-      showDevPopup(
-        "Kode Redeem",
-        `Kode "${code}" sudah diproses dengan efek redeem. Validasi & hadiah otomatis akan aktif penuh saat bot Telegram sudah menyala dan tersambung ke website.`
-      );
+      if (!BOT_API_URL) {
+        statusEl.textContent = "Fitur masih dalam pengembangan";
+        showDevPopup("Kode Redeem", "Fitur masih dalam pengembangan");
+        return;
+      }
+
+      const meta = getUserMeta();
+      try {
+        const res = await fetch(`${BOT_API_URL}/api/redeem`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: meta.id,
+            name: meta.name,
+            username: meta.username,
+            code
+          })
+        });
+        const data = await res.json();
+        if (data && data.status) {
+          if (data.user) {
+            state = { ...state, ...data.user };
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          }
+          refreshUI();
+          statusEl.textContent = `Berhasil klaim ${code}!`;
+          appendHistory("Redeem Kode", `Kode ${code} berhasil diklaim`);
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        } else {
+          statusEl.textContent = data?.message || "Kode tidak valid";
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        }
+      } catch {
+        statusEl.textContent = "Gagal terhubung ke bot";
+      }
     }
 
-    // Kotak Hijau: Check-In Harian (Hari 1-7, +2 limit)
     function claimCheckIn() {
       const todayKey = getTodayKey();
       if (state.lastCheckInDate === todayKey) return;
 
-      if (state.checkInDay >= 7) {
+      if ((state.checkInDay || 0) >= 7) {
         state.checkInDay = 0;
       }
 
-      state.checkInDay += 1;
+      state.checkInDay = Number(state.checkInDay || 0) + 1;
       state.lastCheckInDate = todayKey;
-      state.polaLimit += 2;
+      state.polaLimit = Number(state.polaLimit || 0) + 2;
       saveState();
       refreshUI();
+      appendHistory("Check-In Harian", `Hari ke-${state.checkInDay} (+2 Limit Pola)`);
 
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
       document.getElementById("spin-result").textContent =
         `Check-In Hari ke-${state.checkInDay} berhasil! +2 Limit Pola (Total: ${state.polaLimit})`;
     }
 
-    // Lingkaran Ungu: Roulette 9 Segmen + Bobot Random (Banyakin Zonk, Jarang Uang Gede)
     const prizes = [
       { label: "1.000 Rp", amount: 1000, isZonk: false, weight: 14, color: "#5b21b6" },
       { label: "Zonk",     amount: 0,    isZonk: true,  weight: 22, color: "#1e162b" },
@@ -959,8 +994,6 @@
 
     const segCount = prizes.length;
     const segAngle = 360 / segCount;
-    let currentWheelRotation = 0;
-    let isSpinning = false;
 
     function buildRouletteSVG() {
       const svg = document.getElementById("roulette-wheel");
@@ -1012,18 +1045,18 @@
         rand -= prizes[i].weight;
         if (rand <= 0) return i;
       }
-      return 1; // fallback zonk
+      return 1;
     }
 
     function spinRoulette() {
       if (isSpinning) return;
-      if (state.spinLimit <= 0) {
+      if ((state.spinLimit ?? 0) <= 0) {
         showDevPopup("Limit Spin Habis", "Limit spin kamu sudah habis. Limit spin terpisah dari limit pola.");
         return;
       }
 
       isSpinning = true;
-      state.spinLimit -= 1;
+      state.spinLimit = Number(state.spinLimit) - 1;
       saveState();
 
       const spinBtn = document.getElementById("spin-btn");
@@ -1040,26 +1073,24 @@
 
       const targetIndex = pickWeightedIndex();
       const prize = prizes[targetIndex];
-
-      // Pusat segmen ke-targetIndex berada pada sudut (targetIndex + 0.5) * segAngle searah jarum jam.
-      // Agar berada di atas (jam 12 / 0 deg), rotasi akhir modulo 360 harus sama dengan (360 - centerAngle) % 360.
       const centerAngle = (targetIndex + 0.5) * segAngle;
       const desiredMod = (360 - centerAngle + 360) % 360;
       const currentMod = ((currentWheelRotation % 360) + 360) % 360;
       const deltaToTarget = (desiredMod - currentMod + 360) % 360;
-      const extraSpins = 6 * 360; // 6 putaran penuh biar terasa real berputar
 
-      currentWheelRotation += extraSpins + deltaToTarget;
+      currentWheelRotation += 6 * 360 + deltaToTarget;
       wheel.style.transform = `rotate(${currentWheelRotation}deg)`;
 
       setTimeout(() => {
         if (!prize.isZonk && prize.amount > 0) {
-          state.saldo += prize.amount;
+          state.saldo = Number(state.saldo || 0) + prize.amount;
           saveState();
           banner.textContent = `🎉 Selamat! Kamu dapat ${prize.label}`;
+          appendHistory("Roulette Spin", `Menang ${prize.label}`);
           if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
         } else {
           banner.textContent = "💨 Zonk! Coba putar lagi di kesempatan berikutnya";
+          appendHistory("Roulette Spin", "Zonk");
           if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
         }
 
@@ -1079,7 +1110,7 @@
       if (menu) menu.classList.remove("show");
     });
 
-    function showDevPopup(featureName = "Fitur Ini", customDesc = "Fitur ini masih dalam pengembangan dan akan segera hadir di update berikutnya.") {
+    function showDevPopup(featureName = "Fitur masih dalam pengembangan", customDesc = "Fitur masih dalam pengembangan") {
       const menu = document.getElementById("more-menu");
       if (menu) menu.classList.remove("show");
       document.getElementById("dev-feature-title").textContent = featureName;
@@ -1101,6 +1132,7 @@
 
     buildRouletteSVG();
     refreshUI();
+    pullUserFromBot();
   </script>
 </body>
 </html>
