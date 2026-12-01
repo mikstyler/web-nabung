@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Lobby Pola Dadu</title>
+  <title>Home</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg-dark: #0a0a0c;
       --card-bg: #141419;
       --accent-red: #ff2a4b;
-      --accent-glow: rgba(255, 42, 75, 0.35);
+      --accent-glow: rgba(255, 42, 75, 0.4);
       --text-main: #ffffff;
       --text-muted: #8e8e98;
       --border-color: rgba(255, 42, 75, 0.25);
@@ -30,7 +30,7 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 16px 16px 96px;
     }
 
     .container {
@@ -75,7 +75,6 @@
       color: var(--text-muted);
     }
 
-    /* Tombol Titik Tiga Pojok Kanan Atas */
     .btn-more {
       width: 34px;
       height: 34px;
@@ -95,13 +94,12 @@
       transform: scale(0.95);
     }
 
-    /* Dropdown Menu Fitur */
     .more-menu {
       display: none;
       position: absolute;
       top: 42px;
       right: 0;
-      width: 185px;
+      width: 195px;
       background: #181820;
       border: 1px solid var(--border-color);
       border-radius: 14px;
@@ -126,6 +124,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      background: transparent;
+      border: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
     }
 
     .more-item:hover,
@@ -134,56 +137,196 @@
       color: var(--accent-red);
     }
 
-    .section-title {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--text-muted);
+    /* Area Konten Kosong Siap Diisi */
+    .workspace-card {
+      background: linear-gradient(145deg, #181820, #111116);
+      border: 1px dashed var(--border-color);
+      border-radius: 18px;
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
       margin-top: 4px;
     }
 
-    .room-card {
-      background: linear-gradient(145deg, #181820, #111116);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    .workspace-icon {
+      font-size: 32px;
     }
 
-    .room-info h3 {
+    .workspace-card h3 {
       font-size: 15px;
       font-weight: 800;
-      margin-bottom: 4px;
+      color: #fff;
     }
 
-    .room-meta {
+    .workspace-card p {
       font-size: 12px;
       color: var(--text-muted);
+      line-height: 1.5;
     }
 
-    .room-meta span {
-      color: #2ecc71;
+    /* Bottom Navigation */
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 420px;
+      height: 64px;
+      background: rgba(20, 20, 26, 0.96);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 0 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-item {
+      text-decoration: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
       font-weight: 700;
     }
 
-    .btn-enter {
-      text-decoration: none;
-      background: linear-gradient(90deg, #ff1e42, #d41434);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 10px 14px;
-      border-radius: 12px;
-      white-space: nowrap;
-      box-shadow: 0 4px 14px var(--accent-glow);
+    .nav-item .nav-icon {
+      font-size: 17px;
+      line-height: 1;
     }
 
-    .btn-enter:active {
-      transform: scale(0.96);
+    .nav-item.active {
+      color: var(--accent-red);
+    }
+
+    .nav-pola-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-pola-btn {
+      text-decoration: none;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ff2e4f, #c91130);
+      border: 3px solid #0a0a0c;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transform: translateY(-14px);
+      box-shadow: 0 0 22px var(--accent-glow), 0 8px 18px rgba(0, 0, 0, 0.6);
+    }
+
+    .nav-pola-btn:active {
+      transform: translateY(-11px) scale(0.94);
+    }
+
+    .nav-pola-btn .pola-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-pola-btn .pola-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+
+    /* Dev Pop-up Modal */
+    .dev-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .dev-modal-backdrop.show {
+      display: flex;
+    }
+
+    .dev-modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(145deg, #191922, #111116);
+      border: 1px solid rgba(255, 42, 75, 0.4);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(255, 42, 75, 0.22);
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .dev-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--accent-red);
+      background: rgba(255, 42, 75, 0.14);
+      border: 1px solid rgba(255, 42, 75, 0.35);
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+
+    .dev-modal-box h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .dev-modal-box p {
+      font-size: 13px;
+      color: #9a9aa6;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .dev-btn-close {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ff1e42, #d41434);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -197,20 +340,59 @@
 
         <div class="more-menu" id="more-menu">
           <a class="more-item" href="loading.html?next=rules.html" onclick="vibrate()">📜 Rules & Panduan</a>
-          <a class="more-item" href="loading.html?next=index.html" onclick="vibrate()">🔄 Refresh Lobby</a>
+          <button class="more-item" type="button" onclick="showDevPopup('Fitur Tambahan')">🧩 Fitur Lainnya</button>
+          <a class="more-item" href="loading.html?next=index.html" onclick="vibrate()">🔄 Refresh</a>
         </div>
       </div>
     </div>
 
-    <div class="section-title">PILIH ROOM PREDIKSI</div>
+    <!-- Area Beranda Kosong (Siap Diisi Fitur Utama) -->
+    <div class="workspace-card">
+      <div class="workspace-icon">🎲</div>
+      <h3>Halaman Utama Siap</h3>
+      <p>Konten utama belum ditambahkan. Pilih menu di bawah atau tombol titik tiga di pojok kanan atas.</p>
+    </div>
+  </div>
 
-    <div id="room-list" style="display: flex; flex-direction: column; gap: 12px;">
-      <div class="room-card">
-        <div class="room-info">
-          <h3>Memuat Room...</h3>
-          <div class="room-meta">Mengambil data dari server</div>
-        </div>
+  <!-- Navigasi Bawah -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <a class="nav-item active" href="index.html" onclick="vibrate()">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </a>
+
+      <a class="nav-item" href="loading.html?next=riwayat.html" onclick="vibrate()">
+        <span class="nav-icon">🕒</span>
+        <span>Riwayat</span>
+      </a>
+
+      <div class="nav-pola-wrap">
+        <a class="nav-pola-btn" href="loading.html?next=pola.html" onclick="vibrate()">
+          <span class="pola-icon">🎯</span>
+          <span class="pola-label">POLA</span>
+        </a>
       </div>
+
+      <a class="nav-item" href="loading.html?next=tarik.html" onclick="vibrate()">
+        <span class="nav-icon">💸</span>
+        <span>Tarik</span>
+      </a>
+
+      <a class="nav-item" href="loading.html?next=profile.html" onclick="vibrate()">
+        <span class="nav-icon">👤</span>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Modal Pop-up Fitur Dalam Pengembangan -->
+  <div class="dev-modal-backdrop" id="dev-modal" onclick="closeDevPopup(event)">
+    <div class="dev-modal-box">
+      <div class="dev-badge">🚧 DALAM PENGEMBANGAN</div>
+      <h3 id="dev-feature-title">Fitur Belum Tersedia</h3>
+      <p>Fitur ini masih dalam pengembangan dan akan segera hadir di update berikutnya.</p>
+      <button class="dev-btn-close" type="button" onclick="closeDevPopup()">MENGERTI</button>
     </div>
   </div>
 
@@ -235,33 +417,18 @@
       if (menu) menu.classList.remove("show");
     });
 
-    fetch("./data.json?t=" + Date.now())
-      .then(res => res.json())
-      .then(data => {
-        const list = document.getElementById("room-list");
-        const rooms = data.rooms || [];
+    function showDevPopup(featureName = "Fitur Ini") {
+      const menu = document.getElementById("more-menu");
+      if (menu) menu.classList.remove("show");
+      document.getElementById("dev-feature-title").textContent = featureName;
+      document.getElementById("dev-modal").classList.add("show");
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
+    }
 
-        if (!rooms.length) {
-          list.innerHTML = `<div class="room-card"><div class="room-info"><h3>Belum ada room</h3></div></div>`;
-          return;
-        }
-
-        list.innerHTML = rooms.map(r => `
-          <div class="room-card">
-            <div class="room-info">
-              <h3>${r.name}</h3>
-              <div class="room-meta">Status: <span>${r.status}</span> • Akurasi ${r.accuracy}%</div>
-            </div>
-            <a class="btn-enter" href="loading.html?next=${encodeURIComponent("room.html?room=" + r.id)}" onclick="vibrate()">
-              MASUK ROOM
-            </a>
-          </div>
-        `).join("");
-      })
-      .catch(() => {
-        document.getElementById("room-list").innerHTML =
-          `<div class="room-card"><div class="room-info"><h3>Gagal memuat data.json</h3></div></div>`;
-      });
+    function closeDevPopup(event) {
+      if (event && event.target && event.target.id !== "dev-modal") return;
+      document.getElementById("dev-modal").classList.remove("show");
+    }
 
     function vibrate() {
       if (tg.HapticFeedback) {
