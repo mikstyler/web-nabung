@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tarik</title>
+  <title>Tarik Saldo</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -25,12 +25,12 @@
     }
 
     body {
-      background: var(--bg-dark);
+      background-color: var(--bg-dark);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px 16px 96px;
+      padding: 16px 16px 104px;
     }
 
     .container {
@@ -55,46 +55,131 @@
       font-size: 15px;
       font-weight: 800;
       color: var(--accent-red);
+      text-shadow: 0 0 12px var(--accent-glow);
     }
 
-    .empty-card {
-      background: linear-gradient(145deg, #181820, #111116);
-      border: 1px dashed var(--border-color);
-      border-radius: 18px;
-      padding: 36px 20px;
-      text-align: center;
+    .min-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fca5a5;
+      background: rgba(255, 42, 75, 0.14);
+      border: 1px solid rgba(255, 42, 75, 0.35);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .card {
+      background: linear-gradient(150deg, #191922, #111116);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 12px;
+      gap: 13px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
     }
 
-    .empty-icon {
-      font-size: 32px;
+    .saldo-box {
+      background: #0e0e13;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
     }
 
-    .empty-card h3 {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .empty-card p {
-      font-size: 12px;
+    .saldo-box span {
+      font-size: 11px;
       color: var(--text-muted);
-      line-height: 1.5;
     }
 
-    .btn-action {
-      margin-top: 4px;
-      padding: 12px 18px;
-      border: none;
+    .saldo-box strong {
+      display: block;
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-top: 3px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Slide pilihan e-wallet: Dana, Ovo, Gopay, Seabank */
+    .wallet-slide {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .wallet-slide::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wallet-chip {
+      flex: 0 0 auto;
+      padding: 10px 14px;
       border-radius: 12px;
-      background: linear-gradient(90deg, #ff1e42, #d41434);
-      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #17171f;
+      color: var(--text-muted);
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 18px var(--accent-glow);
+      white-space: nowrap;
+    }
+
+    .wallet-chip.active {
+      background: rgba(255, 42, 75, 0.2);
+      border-color: var(--accent-red);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 42, 75, 0.28);
+    }
+
+    .input-field {
+      width: 100%;
+      background: #0d0d12;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-red);
+    }
+
+    .status-note {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #d4d4dc;
+      min-height: 16px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(90deg, #ff1e42, #d41434);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .bottom-nav-wrap {
@@ -159,7 +244,7 @@
       border-radius: 50%;
       background: linear-gradient(145deg, #ff2e4f, #c91130);
       border: 3px solid #0a0a0c;
-      color: #fff;
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -179,92 +264,51 @@
       font-weight: 900;
       letter-spacing: 0.6px;
     }
-
-    .dev-modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .dev-modal-backdrop.show {
-      display: flex;
-    }
-
-    .dev-modal-box {
-      width: 100%;
-      max-width: 340px;
-      background: linear-gradient(145deg, #191922, #111116);
-      border: 1px solid rgba(255, 42, 75, 0.4);
-      border-radius: 20px;
-      padding: 22px 18px;
-      text-align: center;
-      box-shadow: 0 12px 35px rgba(255, 42, 75, 0.22);
-      animation: popIn 0.18s ease-out;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.92); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .dev-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      color: var(--accent-red);
-      background: rgba(255, 42, 75, 0.14);
-      border: 1px solid rgba(255, 42, 75, 0.35);
-      padding: 5px 12px;
-      border-radius: 99px;
-      margin-bottom: 12px;
-    }
-
-    .dev-modal-box h3 {
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 8px;
-    }
-
-    .dev-modal-box p {
-      font-size: 13px;
-      color: #9a9aa6;
-      line-height: 1.5;
-      margin-bottom: 18px;
-    }
-
-    .dev-btn-close {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(90deg, #ff1e42, #d41434);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="top-bar">
-      <div class="title">💸 TARIK</div>
+      <div class="title">💸 TARIK SALDO</div>
+      <div class="min-pill">Min. Rp 3.500</div>
     </div>
 
-    <div class="empty-card">
-      <div class="empty-icon">💸</div>
-      <h3>Halaman Tarik</h3>
-      <p>Formulir dan sistem penarikan siap ditambahkan di sini.</p>
-      <button class="btn-action" type="button" onclick="showDevPopup('Fitur Tarik')">AJUKAN TARIK</button>
+    <div class="card">
+      <div class="saldo-box">
+        <span>SALDO TERSEDIA</span>
+        <strong id="t-saldo">Rp 0</strong>
+      </div>
+
+      <div>
+        <span class="field-label">PILIH E-WALLET (GESER)</span>
+        <div class="wallet-slide" id="wallet-slide">
+          <button type="button" class="wallet-chip active" data-w="Dana" onclick="selectWallet('Dana')">Dana</button>
+          <button type="button" class="wallet-chip" data-w="Ovo" onclick="selectWallet('Ovo')">Ovo</button>
+          <button type="button" class="wallet-chip" data-w="Gopay" onclick="selectWallet('Gopay')">Gopay</button>
+          <button type="button" class="wallet-chip" data-w="Seabank" onclick="selectWallet('Seabank')">Seabank</button>
+        </div>
+      </div>
+
+      <div>
+        <span class="field-label">NAMA E-WALLET</span>
+        <input type="text" id="t-nama" class="input-field" placeholder="Nama pemilik akun e-wallet..." />
+      </div>
+
+      <div>
+        <span class="field-label">NOMOR REKENING / NO. HP</span>
+        <input type="text" id="t-norek" class="input-field" placeholder="Contoh: 081234567890" />
+      </div>
+
+      <div>
+        <span class="field-label">NOMINAL PENARIKAN (MIN. 3.500)</span>
+        <input type="number" id="t-nominal" class="input-field" placeholder="3500" min="3500" />
+      </div>
+
+      <div class="status-note" id="t-status"></div>
+
+      <button type="button" class="btn-submit" id="btn-wd" onclick="submitWithdraw()">
+        AJUKAN PENARIKAN
+      </button>
     </div>
   </div>
 
@@ -280,29 +324,153 @@
     </nav>
   </div>
 
-  <div class="dev-modal-backdrop" id="dev-modal" onclick="closeDevPopup(event)">
-    <div class="dev-modal-box">
-      <div class="dev-badge">🚧 DALAM PENGEMBANGAN</div>
-      <h3 id="dev-feature-title">Fitur Tarik</h3>
-      <p>Fitur ini masih dalam pengembangan dan akan segera hadir di update berikutnya.</p>
-      <button class="dev-btn-close" type="button" onclick="closeDevPopup()">MENGERTI</button>
-    </div>
-  </div>
-
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
 
-    function showDevPopup(featureName = "Fitur Ini") {
-      document.getElementById("dev-feature-title").textContent = featureName;
-      document.getElementById("dev-modal").classList.add("show");
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
+    // Isi dengan URL HTTPS server bot kamu jika sudah aktif, contoh: "https://api-dadugo.domainkamu.com"
+    const BOT_API_URL = "";
+
+    const STORAGE_KEY = "dadugo_user_state_v1";
+    const WD_STORAGE_KEY = "dadugo_withdrawals_v1";
+    const MIN_WITHDRAW = 3500;
+
+    let selectedWallet = "Dana";
+    let state = { saldo: 0, polaLimit: 25, spinLimit: 3 };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = { ...state, ...JSON.parse(raw) };
+    } catch {}
+
+    function renderSaldo() {
+      document.getElementById("t-saldo").textContent = "Rp " + Number(state.saldo || 0).toLocaleString("id-ID");
     }
 
-    function closeDevPopup(event) {
-      if (event && event.target && event.target.id !== "dev-modal") return;
-      document.getElementById("dev-modal").classList.remove("show");
+    renderSaldo();
+
+    const u = tg.initDataUnsafe?.user;
+    const userId = String(u?.id || "8945118379");
+
+    (async () => {
+      if (!BOT_API_URL) return;
+      try {
+        const res = await fetch(`${BOT_API_URL}/api/user?id=${encodeURIComponent(userId)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.status && data.user) {
+          state = { ...state, ...data.user };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          renderSaldo();
+        }
+      } catch {}
+    })();
+
+    function selectWallet(w) {
+      selectedWallet = w;
+      document.querySelectorAll("#wallet-slide .wallet-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.w === w);
+      });
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    }
+
+    function saveLocalWithdrawal(item) {
+      try {
+        const raw = localStorage.getItem(WD_STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        list.unshift(item);
+        localStorage.setItem(WD_STORAGE_KEY, JSON.stringify(list.slice(0, 40)));
+      } catch {}
+    }
+
+    async function submitWithdraw() {
+      const accountName = document.getElementById("t-nama").value.trim();
+      const accountNumber = document.getElementById("t-norek").value.trim();
+      const amount = parseInt(document.getElementById("t-nominal").value, 10);
+      const statusEl = document.getElementById("t-status");
+      const btn = document.getElementById("btn-wd");
+
+      if (!accountName || !accountNumber || !amount) {
+        statusEl.textContent = "Lengkapi nama e-wallet, nomor rekening, dan nominal.";
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        return;
+      }
+
+      if (amount < MIN_WITHDRAW) {
+        statusEl.textContent = `Minimal penarikan Rp ${MIN_WITHDRAW.toLocaleString("id-ID")}.`;
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        return;
+      }
+
+      if (Number(state.saldo || 0) < amount) {
+        statusEl.textContent = "Saldo kamu tidak mencukupi.";
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.textContent = "Mengirim permintaan ke owner...";
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+
+      const payload = {
+        id: userId,
+        name: u ? ([u.first_name, u.last_name].filter(Boolean).join(" ") || "User") : "Guest",
+        username: u?.username ? `@${u.username}` : "-",
+        wallet: selectedWallet,
+        accountName,
+        accountNumber,
+        amount
+      };
+
+      if (BOT_API_URL) {
+        try {
+          const res = await fetch(`${BOT_API_URL}/api/withdraw`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data && data.status) {
+            if (data.user) {
+              state = { ...state, ...data.user };
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            }
+            if (data.withdrawal) saveLocalWithdrawal(data.withdrawal);
+            renderSaldo();
+            statusEl.textContent = "Penarikan diajukan (Proses). Menunggu persetujuan owner.";
+            document.getElementById("t-nominal").value = "";
+            btn.disabled = false;
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+            return;
+          } else {
+            statusEl.textContent = data?.message || "Gagal mengajukan penarikan.";
+            btn.disabled = false;
+            return;
+          }
+        } catch {
+          statusEl.textContent = "Gagal terhubung ke server bot.";
+          btn.disabled = false;
+          return;
+        }
+      }
+
+      // Mode lokal jika BOT_API_URL belum diisi
+      state.saldo = Number(state.saldo) - amount;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      saveLocalWithdrawal({
+        id: `WD-${Date.now()}`,
+        wallet: selectedWallet,
+        accountName,
+        accountNumber,
+        amount,
+        status: "Proses",
+        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+      });
+      renderSaldo();
+      statusEl.textContent = "Tercatat di Riwayat (Proses). Aktifkan BOT_API_URL agar terkirim ke owner.";
+      document.getElementById("t-nominal").value = "";
+      btn.disabled = false;
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
     }
   </script>
 </body>
