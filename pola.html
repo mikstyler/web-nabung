@@ -58,13 +58,14 @@
       text-shadow: 0 0 12px var(--accent-glow);
     }
 
-    .rule-pill {
+    .limit-badge {
       font-size: 11px;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.05);
+      font-weight: 800;
+      color: #fff;
+      background: rgba(255, 42, 75, 0.16);
+      border: 1px solid var(--border-color);
       padding: 5px 10px;
       border-radius: 99px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .input-card {
@@ -86,7 +87,6 @@
       text-transform: uppercase;
     }
 
-    /* Baris Input [ 828 ] [ 2-1 / 2-0 ] [ Besar / Kecil ] */
     .quick-row {
       display: grid;
       grid-template-columns: 0.9fr 1.15fr 1.15fr;
@@ -143,7 +143,6 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.14s ease;
     }
 
     .opt-btn.active {
@@ -151,54 +150,6 @@
       border-color: var(--accent-red);
       color: #ffffff;
       box-shadow: 0 0 12px rgba(255, 42, 75, 0.25);
-    }
-
-    /* Opsional: Paste Last Win List */
-    .paste-toggle {
-      background: transparent;
-      border: none;
-      color: var(--accent-red);
-      font-size: 11px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      padding: 2px 0;
-    }
-
-    .paste-area-wrap {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .paste-area-wrap.show {
-      display: flex;
-    }
-
-    .paste-textarea {
-      width: 100%;
-      min-height: 92px;
-      background: #0d0d12;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 10px;
-      color: #fff;
-      font-size: 11px;
-      line-height: 1.45;
-      outline: none;
-      resize: vertical;
-    }
-
-    .btn-parse {
-      align-self: flex-end;
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
-      background: rgba(255, 42, 75, 0.15);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
     }
 
     .btn-predict {
@@ -213,29 +164,23 @@
       letter-spacing: 0.6px;
       cursor: pointer;
       box-shadow: 0 6px 22px var(--accent-glow);
-      transition: transform 0.14s ease, opacity 0.14s ease;
-    }
-
-    .btn-predict:active {
-      transform: scale(0.97);
     }
 
     .btn-predict:disabled {
-      opacity: 0.65;
+      opacity: 0.6;
       cursor: not-allowed;
     }
 
-    /* Loading Box */
     .loading-card {
       display: none;
       background: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: 18px;
-      padding: 26px 16px;
+      padding: 24px 16px;
       text-align: center;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .loading-card.show {
@@ -243,8 +188,8 @@
     }
 
     .mini-spinner {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 3px solid rgba(255, 255, 255, 0.1);
       border-top-color: var(--accent-red);
@@ -261,7 +206,6 @@
       color: var(--text-muted);
     }
 
-    /* Hasil Prediksi */
     .result-card {
       display: none;
       background: linear-gradient(155deg, #1b1b24, #101015);
@@ -270,16 +214,10 @@
       padding: 20px 16px;
       text-align: center;
       box-shadow: 0 0 28px rgba(255, 42, 75, 0.18);
-      animation: fadeUp 0.22s ease-out;
     }
 
     .result-card.show {
       display: block;
-    }
-
-    @keyframes fadeUp {
-      from { transform: translateY(8px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
     }
 
     .next-game-badge {
@@ -292,7 +230,7 @@
       border: 1px solid rgba(255, 42, 75, 0.4);
       padding: 5px 14px;
       border-radius: 99px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .pick-main {
@@ -344,7 +282,6 @@
       color: #fff;
     }
 
-    /* Bottom Navigation */
     .bottom-nav-wrap {
       position: fixed;
       bottom: 12px;
@@ -429,24 +366,16 @@
   <div class="container">
     <div class="top-bar">
       <div class="title">🎲 POLA DADUGO</div>
-      <div class="rule-pill">B: 4–6 • K: 1–3</div>
+      <div class="limit-badge">Limit: <span id="pola-limit-val">25</span></div>
     </div>
 
     <div class="input-card">
       <div class="section-label">INPUT LAST WIN</div>
 
-      <!-- Baris Input: [ 828 ] [ 2-1 / 2-0 ] [ Besar / Kecil ] -->
       <div class="quick-row">
         <div class="field-box">
           <div class="field-caption">GAME</div>
-          <input
-            type="number"
-            id="game-input"
-            class="input-game"
-            placeholder="828"
-            value="828"
-            min="1"
-          />
+          <input type="number" id="game-input" class="input-game" placeholder="828" value="828" min="1" />
         </div>
 
         <div class="field-box">
@@ -466,32 +395,16 @@
         </div>
       </div>
 
-      <!-- Opsional: Tempel Daftar LAST WIN -->
-      <button type="button" class="paste-toggle" onclick="togglePasteBox()">
-        + Tempel daftar LAST WIN (opsional)
-      </button>
-
-      <div class="paste-area-wrap" id="paste-wrap">
-        <textarea
-          id="lastwin-text"
-          class="paste-textarea"
-          placeholder="Contoh:&#10;GAME 444 : K 2-0 10.24&#10;GAME 445 : K 2-0 7.56"
-        ></textarea>
-        <button type="button" class="btn-parse" onclick="applyLastWinText()">Ambil Baris Terakhir</button>
-      </div>
-
       <button type="button" class="btn-predict" id="predict-btn" onclick="runPrediction()">
         ⚡ Prediksi Sekarang
       </button>
     </div>
 
-    <!-- Loading Sebentar -->
     <div class="loading-card" id="loading-card">
       <div class="mini-spinner"></div>
       <div class="loading-text" id="loading-label">Menganalisa pola game...</div>
     </div>
 
-    <!-- Hasil Prediksi Game Berikutnya -->
     <div class="result-card" id="result-card">
       <div class="next-game-badge" id="next-game-label">PREDIKSI GAME 829</div>
       <div class="pick-main pick-besar" id="pick-output">BESAR</div>
@@ -510,7 +423,6 @@
     </div>
   </div>
 
-  <!-- Navigasi Bawah -->
   <div class="bottom-nav-wrap">
     <nav class="bottom-nav">
       <a class="nav-item" href="loading.html?next=index.html"><span class="nav-icon">🏠</span><span>Home</span></a>
@@ -528,8 +440,55 @@
     tg.ready();
     tg.expand();
 
+    // Isi dengan URL HTTPS server bot kamu jika sudah aktif, contoh: "https://api-dadugo.domainkamu.com"
+    const BOT_API_URL = "";
+
+    const STORAGE_KEY = "dadugo_user_state_v1";
+    const HISTORY_KEY = "dadugo_history_v1";
+    let state = { saldo: 0, polaLimit: 25, spinLimit: 3, checkInDay: 0, lastCheckInDate: "" };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = { ...state, ...JSON.parse(raw) };
+    } catch {}
+
     let selectedScore = "2-1";
     let selectedSide = "Besar";
+
+    function updateLimitUI() {
+      document.getElementById("pola-limit-val").textContent = state.polaLimit ?? 25;
+    }
+
+    function appendHistory(title, detail) {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        list.unshift({
+          title,
+          detail,
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        });
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
+      } catch {}
+    }
+
+    async function pullUserFromBot() {
+      if (!BOT_API_URL) return;
+      const u = tg.initDataUnsafe?.user;
+      const id = String(u?.id || "8945118379");
+      try {
+        const res = await fetch(`${BOT_API_URL}/api/user?id=${encodeURIComponent(id)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.status && data.user) {
+          state = { ...state, ...data.user };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          updateLimitUI();
+        }
+      } catch {}
+    }
+
+    updateLimitUI();
+    pullUserFromBot();
 
     function selectScore(val) {
       selectedScore = val;
@@ -547,43 +506,11 @@
       if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     }
 
-    function togglePasteBox() {
-      document.getElementById("paste-wrap").classList.toggle("show");
-      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-    }
-
-    // Parsing baris terakhir dari daftar LAST WIN bila ditempel
-    function applyLastWinText() {
-      const raw = document.getElementById("lastwin-text").value.trim();
-      if (!raw) return;
-
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const lastLine = lines[lines.length - 1];
-
-      const gameMatch = lastLine.match(/GAME\s*(\d+)/i);
-      const sideMatch = lastLine.match(/\b([BK])\b/i);
-      const scoreMatch = lastLine.match(/\b(2-[01])\b/);
-
-      if (gameMatch) {
-        document.getElementById("game-input").value = gameMatch[1];
-      }
-      if (scoreMatch) {
-        selectScore(scoreMatch[1]);
-      }
-      if (sideMatch) {
-        selectSide(sideMatch[1].toUpperCase() === "B" ? "Besar" : "Kecil");
-      }
-
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-    }
-
     function computeRecommendation(gameNum, score, side) {
-      // Kombinasi bobot skor, posisi angka game, dan sisi terakhir
       const scoreWeight = score === "2-0" ? 1 : 2;
       const sideNum = side === "Besar" ? 1 : 0;
       const parityShift = (gameNum + scoreWeight + sideNum) % 2;
 
-      // Jika skor 2-0 beruntun biasanya cenderung menggeser ritme, sedangkan 2-1 sering mempertahankan/menyeimbangkan
       let recSide;
       if (score === "2-0") {
         recSide = side === "Besar" ? "Kecil" : "Besar";
@@ -593,6 +520,20 @@
 
       const conf = 82 + ((gameNum * 7 + scoreWeight * 5) % 15);
       return { recSide, conf };
+    }
+
+    async function sendPolaLog(payload) {
+      if (!BOT_API_URL) return null;
+      try {
+        const res = await fetch(`${BOT_API_URL}/api/pola-log`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch {
+        return null;
+      }
     }
 
     function runPrediction() {
@@ -605,6 +546,11 @@
         return;
       }
 
+      if ((state.polaLimit ?? 0) <= 0) {
+        alert("Limit pola kamu habis.");
+        return;
+      }
+
       const nextGame = currentGame + 1;
       const btn = document.getElementById("predict-btn");
       const loadCard = document.getElementById("loading-card");
@@ -613,16 +559,39 @@
       btn.disabled = true;
       resCard.classList.remove("show");
       loadCard.classList.add("show");
-      document.getElementById("loading-label").textContent = `Menghitung pola GAME ${currentGame} → GAME ${nextGame}...`;
-
+      document.getElementById("loading-label").textContent = `Menganalisa GAME ${currentGame} → GAME ${nextGame}...`;
       if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
 
-      setTimeout(() => {
+      setTimeout(async () => {
         const { recSide, conf } = computeRecommendation(currentGame, selectedScore, selectedSide);
         const isBesar = recSide === "Besar";
+        const u = tg.initDataUnsafe?.user;
+        const noteText = `Fokus pola ${isBesar ? "BESAR (4-6)" : "KECIL (1-3)"} untuk GAME ${nextGame} dengan akurasi estimasi ${conf}%.`;
+
+        const apiRes = await sendPolaLog({
+          id: u?.id || "8945118379",
+          name: u ? ([u.first_name, u.last_name].filter(Boolean).join(" ") || "User") : "Guest",
+          username: u?.username ? `@${u.username}` : "-",
+          game: currentGame,
+          nextGame,
+          score: selectedScore,
+          side: selectedSide,
+          recSide,
+          conf,
+          note: noteText
+        });
+
+        if (apiRes && apiRes.status && apiRes.user) {
+          state = { ...state, ...apiRes.user };
+        } else {
+          state.polaLimit = Math.max(0, Number(state.polaLimit || 0) - 1);
+        }
+
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        updateLimitUI();
+        appendHistory(`Prediksi GAME ${nextGame}`, `${recSide} (${conf}%) dari GAME ${currentGame}`);
 
         document.getElementById("next-game-label").textContent = `PREDIKSI GAME ${nextGame}`;
-
         const pickEl = document.getElementById("pick-output");
         pickEl.textContent = isBesar ? "BESAR" : "KECIL";
         pickEl.className = `pick-main ${isBesar ? "pick-besar" : "pick-kecil"}`;
