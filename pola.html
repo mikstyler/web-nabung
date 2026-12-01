@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pola</title>
+  <title>Pola & Prediksi Dadugo</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -30,7 +30,7 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px 16px 96px;
+      padding: 16px 16px 104px;
     }
 
     .container {
@@ -55,46 +55,293 @@
       font-size: 15px;
       font-weight: 800;
       color: var(--accent-red);
+      text-shadow: 0 0 12px var(--accent-glow);
     }
 
-    .empty-card {
+    .rule-pill {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .input-card {
       background: linear-gradient(145deg, #181820, #111116);
-      border: 1px dashed var(--border-color);
+      border: 1px solid var(--border-color);
       border-radius: 18px;
-      padding: 36px 20px;
-      text-align: center;
+      padding: 16px;
       display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Baris Input [ 828 ] [ 2-1 / 2-0 ] [ Besar / Kecil ] */
+    .quick-row {
+      display: grid;
+      grid-template-columns: 0.9fr 1.15fr 1.15fr;
+      gap: 8px;
+    }
+
+    .field-box {
+      background: #0d0d12;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-box:focus-within {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 12px rgba(255, 42, 75, 0.2);
+    }
+
+    .field-caption {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .input-game {
+      width: 100%;
+      background: #17171f;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 9px 6px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .opt-btn {
+      padding: 9px 4px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #17171f;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn.active {
+      background: rgba(255, 42, 75, 0.18);
+      border-color: var(--accent-red);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 42, 75, 0.25);
+    }
+
+    /* Opsional: Paste Last Win List */
+    .paste-toggle {
+      background: transparent;
+      border: none;
+      color: var(--accent-red);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .paste-area-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .paste-area-wrap.show {
+      display: flex;
+    }
+
+    .paste-textarea {
+      width: 100%;
+      min-height: 92px;
+      background: #0d0d12;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px;
+      color: #fff;
+      font-size: 11px;
+      line-height: 1.45;
+      outline: none;
+      resize: vertical;
+    }
+
+    .btn-parse {
+      align-self: flex-end;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 42, 75, 0.15);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-predict {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #ff1e42, #d41434);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 6px 22px var(--accent-glow);
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn-predict:active {
+      transform: scale(0.97);
+    }
+
+    .btn-predict:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Loading Box */
+    .loading-card {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 26px 16px;
+      text-align: center;
       flex-direction: column;
       align-items: center;
       gap: 12px;
     }
 
-    .empty-icon {
-      font-size: 32px;
+    .loading-card.show {
+      display: flex;
     }
 
-    .empty-card h3 {
-      font-size: 15px;
-      font-weight: 800;
+    .mini-spinner {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--accent-red);
+      animation: spin 0.7s linear infinite;
     }
 
-    .empty-card p {
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Hasil Prediksi */
+    .result-card {
+      display: none;
+      background: linear-gradient(155deg, #1b1b24, #101015);
+      border: 1px solid var(--accent-red);
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 0 28px rgba(255, 42, 75, 0.18);
+      animation: fadeUp 0.22s ease-out;
+    }
+
+    .result-card.show {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .next-game-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ff2a4b;
+      background: rgba(255, 42, 75, 0.14);
+      border: 1px solid rgba(255, 42, 75, 0.4);
+      padding: 5px 14px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+
+    .pick-main {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin: 6px 0;
+    }
+
+    .pick-besar {
+      color: #ff4764;
+      text-shadow: 0 0 18px rgba(255, 71, 100, 0.45);
+    }
+
+    .pick-kecil {
+      color: #38bdf8;
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    }
+
+    .pick-range {
       font-size: 12px;
       color: var(--text-muted);
-      line-height: 1.5;
+      margin-bottom: 14px;
     }
 
-    .btn-action {
-      margin-top: 4px;
-      padding: 12px 18px;
-      border: none;
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .meta-box {
+      background: #13131a;
+      border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 12px;
-      background: linear-gradient(90deg, #ff1e42, #d41434);
+      padding: 10px 12px;
+    }
+
+    .meta-box span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-box strong {
+      font-size: 13px;
       color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 6px 18px var(--accent-glow);
     }
 
     /* Bottom Navigation */
@@ -156,7 +403,7 @@
       border-radius: 50%;
       background: linear-gradient(145deg, #ff2e4f, #c91130);
       border: 3px solid #0a0a0c;
-      color: #ffffff;
+      color: #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -176,136 +423,104 @@
       font-weight: 900;
       letter-spacing: 0.6px;
     }
-
-    /* Dev Pop-up Modal */
-    .dev-modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .dev-modal-backdrop.show {
-      display: flex;
-    }
-
-    .dev-modal-box {
-      width: 100%;
-      max-width: 340px;
-      background: linear-gradient(145deg, #191922, #111116);
-      border: 1px solid rgba(255, 42, 75, 0.4);
-      border-radius: 20px;
-      padding: 22px 18px;
-      text-align: center;
-      box-shadow: 0 12px 35px rgba(255, 42, 75, 0.22);
-      animation: popIn 0.18s ease-out;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.92); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .dev-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      color: var(--accent-red);
-      background: rgba(255, 42, 75, 0.14);
-      border: 1px solid rgba(255, 42, 75, 0.35);
-      padding: 5px 12px;
-      border-radius: 99px;
-      margin-bottom: 12px;
-    }
-
-    .dev-modal-box h3 {
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 8px;
-    }
-
-    .dev-modal-box p {
-      font-size: 13px;
-      color: #9a9aa6;
-      line-height: 1.5;
-      margin-bottom: 18px;
-    }
-
-    .dev-btn-close {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(90deg, #ff1e42, #d41434);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="top-bar">
-      <div class="title">🎯 POLA</div>
+      <div class="title">🎲 POLA DADUGO</div>
+      <div class="rule-pill">B: 4–6 • K: 1–3</div>
     </div>
 
-    <div class="empty-card">
-      <div class="empty-icon">🎯</div>
-      <h3>Area Fitur Pola</h3>
-      <p>Tampilan fitur pola siap diisi sesuai kebutuhan kamu.</p>
-      <button class="btn-action" type="button" onclick="showDevPopup('Fitur Pola')">MULAI POLA</button>
+    <div class="input-card">
+      <div class="section-label">INPUT LAST WIN</div>
+
+      <!-- Baris Input: [ 828 ] [ 2-1 / 2-0 ] [ Besar / Kecil ] -->
+      <div class="quick-row">
+        <div class="field-box">
+          <div class="field-caption">GAME</div>
+          <input
+            type="number"
+            id="game-input"
+            class="input-game"
+            placeholder="828"
+            value="828"
+            min="1"
+          />
+        </div>
+
+        <div class="field-box">
+          <div class="field-caption">SCORE</div>
+          <div class="toggle-group" id="score-group">
+            <button type="button" class="opt-btn active" data-val="2-1" onclick="selectScore('2-1')">2-1</button>
+            <button type="button" class="opt-btn" data-val="2-0" onclick="selectScore('2-0')">2-0</button>
+          </div>
+        </div>
+
+        <div class="field-box">
+          <div class="field-caption">HASIL</div>
+          <div class="toggle-group" id="side-group">
+            <button type="button" class="opt-btn active" data-val="Besar" onclick="selectSide('Besar')">Besar</button>
+            <button type="button" class="opt-btn" data-val="Kecil" onclick="selectSide('Kecil')">Kecil</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opsional: Tempel Daftar LAST WIN -->
+      <button type="button" class="paste-toggle" onclick="togglePasteBox()">
+        + Tempel daftar LAST WIN (opsional)
+      </button>
+
+      <div class="paste-area-wrap" id="paste-wrap">
+        <textarea
+          id="lastwin-text"
+          class="paste-textarea"
+          placeholder="Contoh:&#10;GAME 444 : K 2-0 10.24&#10;GAME 445 : K 2-0 7.56"
+        ></textarea>
+        <button type="button" class="btn-parse" onclick="applyLastWinText()">Ambil Baris Terakhir</button>
+      </div>
+
+      <button type="button" class="btn-predict" id="predict-btn" onclick="runPrediction()">
+        ⚡ Prediksi Sekarang
+      </button>
+    </div>
+
+    <!-- Loading Sebentar -->
+    <div class="loading-card" id="loading-card">
+      <div class="mini-spinner"></div>
+      <div class="loading-text" id="loading-label">Menganalisa pola game...</div>
+    </div>
+
+    <!-- Hasil Prediksi Game Berikutnya -->
+    <div class="result-card" id="result-card">
+      <div class="next-game-badge" id="next-game-label">PREDIKSI GAME 829</div>
+      <div class="pick-main pick-besar" id="pick-output">BESAR</div>
+      <div class="pick-range" id="range-output">Target Dadu: 4 – 6</div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <span>DASAR LAST WIN</span>
+          <strong id="base-info">GAME 828 • 2-1 • Besar</strong>
+        </div>
+        <div class="meta-box">
+          <span>CONFIDENCE</span>
+          <strong id="conf-info">87%</strong>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- Navigasi Bawah -->
   <div class="bottom-nav-wrap">
     <nav class="bottom-nav">
-      <a class="nav-item" href="loading.html?next=index.html">
-        <span class="nav-icon">🏠</span>
-        <span>Home</span>
-      </a>
-
-      <a class="nav-item" href="loading.html?next=riwayat.html">
-        <span class="nav-icon">🕒</span>
-        <span>Riwayat</span>
-      </a>
-
+      <a class="nav-item" href="loading.html?next=index.html"><span class="nav-icon">🏠</span><span>Home</span></a>
+      <a class="nav-item" href="loading.html?next=riwayat.html"><span class="nav-icon">🕒</span><span>Riwayat</span></a>
       <div class="nav-pola-wrap">
-        <a class="nav-pola-btn" href="pola.html">
-          <span class="pola-icon">🎯</span>
-          <span class="pola-label">POLA</span>
-        </a>
+        <a class="nav-pola-btn" href="pola.html"><span class="pola-icon">🎯</span><span class="pola-label">POLA</span></a>
       </div>
-
-      <a class="nav-item" href="loading.html?next=tarik.html">
-        <span class="nav-icon">💸</span>
-        <span>Tarik</span>
-      </a>
-
-      <a class="nav-item" href="loading.html?next=profile.html">
-        <span class="nav-icon">👤</span>
-        <span>Profile</span>
-      </a>
+      <a class="nav-item" href="loading.html?next=tarik.html"><span class="nav-icon">💸</span><span>Tarik</span></a>
+      <a class="nav-item" href="loading.html?next=profile.html"><span class="nav-icon">👤</span><span>Profile</span></a>
     </nav>
-  </div>
-
-  <!-- Modal Pop-up Fitur Dalam Pengembangan -->
-  <div class="dev-modal-backdrop" id="dev-modal" onclick="closeDevPopup(event)">
-    <div class="dev-modal-box">
-      <div class="dev-badge">🚧 DALAM PENGEMBANGAN</div>
-      <h3 id="dev-feature-title">Fitur Pola</h3>
-      <p>Fitur ini masih dalam pengembangan dan akan segera hadir di update berikutnya.</p>
-      <button class="dev-btn-close" type="button" onclick="closeDevPopup()">MENGERTI</button>
-    </div>
   </div>
 
   <script>
@@ -313,15 +528,118 @@
     tg.ready();
     tg.expand();
 
-    function showDevPopup(featureName = "Fitur Ini") {
-      document.getElementById("dev-feature-title").textContent = featureName;
-      document.getElementById("dev-modal").classList.add("show");
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
+    let selectedScore = "2-1";
+    let selectedSide = "Besar";
+
+    function selectScore(val) {
+      selectedScore = val;
+      document.querySelectorAll("#score-group .opt-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.val === val);
+      });
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     }
 
-    function closeDevPopup(event) {
-      if (event && event.target && event.target.id !== "dev-modal") return;
-      document.getElementById("dev-modal").classList.remove("show");
+    function selectSide(val) {
+      selectedSide = val;
+      document.querySelectorAll("#side-group .opt-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.val === val);
+      });
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    }
+
+    function togglePasteBox() {
+      document.getElementById("paste-wrap").classList.toggle("show");
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    }
+
+    // Parsing baris terakhir dari daftar LAST WIN bila ditempel
+    function applyLastWinText() {
+      const raw = document.getElementById("lastwin-text").value.trim();
+      if (!raw) return;
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lastLine = lines[lines.length - 1];
+
+      const gameMatch = lastLine.match(/GAME\s*(\d+)/i);
+      const sideMatch = lastLine.match(/\b([BK])\b/i);
+      const scoreMatch = lastLine.match(/\b(2-[01])\b/);
+
+      if (gameMatch) {
+        document.getElementById("game-input").value = gameMatch[1];
+      }
+      if (scoreMatch) {
+        selectScore(scoreMatch[1]);
+      }
+      if (sideMatch) {
+        selectSide(sideMatch[1].toUpperCase() === "B" ? "Besar" : "Kecil");
+      }
+
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    }
+
+    function computeRecommendation(gameNum, score, side) {
+      // Kombinasi bobot skor, posisi angka game, dan sisi terakhir
+      const scoreWeight = score === "2-0" ? 1 : 2;
+      const sideNum = side === "Besar" ? 1 : 0;
+      const parityShift = (gameNum + scoreWeight + sideNum) % 2;
+
+      // Jika skor 2-0 beruntun biasanya cenderung menggeser ritme, sedangkan 2-1 sering mempertahankan/menyeimbangkan
+      let recSide;
+      if (score === "2-0") {
+        recSide = side === "Besar" ? "Kecil" : "Besar";
+      } else {
+        recSide = parityShift === 0 ? side : (side === "Besar" ? "Kecil" : "Besar");
+      }
+
+      const conf = 82 + ((gameNum * 7 + scoreWeight * 5) % 15);
+      return { recSide, conf };
+    }
+
+    function runPrediction() {
+      const gameInputEl = document.getElementById("game-input");
+      const currentGame = parseInt(gameInputEl.value, 10);
+
+      if (!currentGame || currentGame < 1) {
+        gameInputEl.focus();
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        return;
+      }
+
+      const nextGame = currentGame + 1;
+      const btn = document.getElementById("predict-btn");
+      const loadCard = document.getElementById("loading-card");
+      const resCard = document.getElementById("result-card");
+
+      btn.disabled = true;
+      resCard.classList.remove("show");
+      loadCard.classList.add("show");
+      document.getElementById("loading-label").textContent = `Menghitung pola GAME ${currentGame} → GAME ${nextGame}...`;
+
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+
+      setTimeout(() => {
+        const { recSide, conf } = computeRecommendation(currentGame, selectedScore, selectedSide);
+        const isBesar = recSide === "Besar";
+
+        document.getElementById("next-game-label").textContent = `PREDIKSI GAME ${nextGame}`;
+
+        const pickEl = document.getElementById("pick-output");
+        pickEl.textContent = isBesar ? "BESAR" : "KECIL";
+        pickEl.className = `pick-main ${isBesar ? "pick-besar" : "pick-kecil"}`;
+
+        document.getElementById("range-output").textContent = isBesar
+          ? "Rekomendasi Dadu: 4 – 6 (BESAR)"
+          : "Rekomendasi Dadu: 1 – 3 (KECIL)";
+
+        document.getElementById("base-info").textContent = `GAME ${currentGame} • ${selectedScore} • ${selectedSide}`;
+        document.getElementById("conf-info").textContent = `${conf}%`;
+
+        loadCard.classList.remove("show");
+        resCard.classList.add("show");
+        btn.disabled = false;
+
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      }, 650);
     }
   </script>
 </body>
