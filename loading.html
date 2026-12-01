@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Memuat...</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0a0a0c;
+      --accent-red: #ff2a4b;
+      --accent-glow: rgba(255, 42, 75, 0.35);
+      --text-main: #ffffff;
+      --text-muted: #8e8e98;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.08);
+      border-top-color: var(--accent-red);
+      box-shadow: 0 0 20px var(--accent-glow);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .load-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent-red);
+    }
+
+    .load-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="spinner"></div>
+  <div class="load-title">MENYIAPKAN HALAMAN</div>
+  <div class="load-sub" id="target-label">Menghubungkan ke sistem...</div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const params = new URLSearchParams(window.location.search);
+    // Ambil tujuan setelah ?next= (gunakan slice agar parameter seperti ?room=1 ikut terbawa)
+    const rawSearch = window.location.search;
+    const idx = rawSearch.indexOf("next=");
+    let nextPage = "index.html";
+
+    if (idx !== -1) {
+      nextPage = decodeURIComponent(rawSearch.slice(idx + 5)) || "index.html";
+    } else if (params.get("next")) {
+      nextPage = params.get("next");
+    }
+
+    // Keamanan sederhana agar hanya pindah ke file lokal .html
+    if (/^https?:\/\//i.test(nextPage) || nextPage.startsWith("//")) {
+      nextPage = "index.html";
+    }
+
+    document.getElementById("target-label").textContent = `Membuka ${nextPage.split("?")[0]}...`;
+
+    setTimeout(() => {
+      window.location.replace(nextPage);
+    }, 550);
+  </script>
+</body>
+</html>
