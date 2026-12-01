@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Home</title>
+  <title>Dadu Mini App - Home</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -11,6 +11,9 @@
       --card-bg: #141419;
       --accent-red: #ff2a4b;
       --accent-glow: rgba(255, 42, 75, 0.4);
+      --accent-yellow: #f5b921;
+      --accent-green: #22c55e;
+      --accent-purple: #a855f7;
       --text-main: #ffffff;
       --text-muted: #8e8e98;
       --border-color: rgba(255, 42, 75, 0.25);
@@ -30,7 +33,7 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px 16px 96px;
+      padding: 16px 16px 104px;
     }
 
     .container {
@@ -41,6 +44,7 @@
       gap: 14px;
     }
 
+    /* Header */
     .header {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -54,7 +58,7 @@
     }
 
     .brand {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--accent-red);
       text-shadow: 0 0 12px var(--accent-glow);
@@ -88,10 +92,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-    }
-
-    .btn-more:active {
-      transform: scale(0.95);
     }
 
     .more-menu {
@@ -137,34 +137,378 @@
       color: var(--accent-red);
     }
 
-    /* Area Konten Kosong Siap Diisi */
-    .workspace-card {
-      background: linear-gradient(145deg, #181820, #111116);
-      border: 1px dashed var(--border-color);
+    /* Baris Atas: Kotak Merah (Redeem) & Kotak Kuning (Saldo + Limit) */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 10px;
+    }
+
+    /* Kotak Merah: Kode Redeem */
+    .box-red {
+      background: linear-gradient(155deg, #211116, #130c0f);
+      border: 1.5px solid rgba(255, 42, 75, 0.55);
       border-radius: 18px;
-      padding: 36px 20px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      box-shadow: 0 6px 22px rgba(255, 42, 75, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .box-red.redeem-fx {
+      animation: redeemPulse 0.65s ease;
+    }
+
+    @keyframes redeemPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 42, 75, 0); }
+      45% { transform: scale(1.02); box-shadow: 0 0 28px rgba(255, 42, 75, 0.75); }
+      100% { transform: scale(1); box-shadow: 0 6px 22px rgba(255, 42, 75, 0.12); }
+    }
+
+    .box-tag-red {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      color: #ff4d6a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .redeem-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 42, 75, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .redeem-input::placeholder {
+      color: #777784;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+
+    .btn-redeem {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ff1e42, #cf1130);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(255, 42, 75, 0.35);
+    }
+
+    .btn-redeem:active {
+      transform: scale(0.97);
+    }
+
+    .redeem-status {
+      font-size: 10px;
+      color: #b4b4c0;
+      min-height: 13px;
+      line-height: 1.25;
+    }
+
+    /* Kotak Kuning: Saldo & Limit */
+    .box-yellow {
+      background: linear-gradient(155deg, #211c10, #13110b);
+      border: 1.5px solid rgba(245, 185, 33, 0.55);
+      border-radius: 18px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 22px rgba(245, 185, 33, 0.1);
+    }
+
+    .box-tag-yellow {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      color: var(--accent-yellow);
+    }
+
+    .saldo-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .limit-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .limit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 5px 8px;
+      border-radius: 8px;
+      color: var(--text-muted);
+    }
+
+    .limit-row strong {
+      color: #fff;
+      font-size: 11px;
+    }
+
+    .btn-tarik-mini {
+      text-decoration: none;
+      text-align: center;
+      width: 100%;
+      padding: 7px;
+      border-radius: 9px;
+      background: rgba(245, 185, 33, 0.16);
+      border: 1px solid rgba(245, 185, 33, 0.45);
+      color: var(--accent-yellow);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Kotak Hijau: Check-In Harian (1-7 Hari, +2 Limit) */
+    .box-green {
+      background: linear-gradient(155deg, #102117, #0c140f);
+      border: 1.5px solid rgba(34, 197, 94, 0.5);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 22px rgba(34, 197, 94, 0.1);
+    }
+
+    .green-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .box-tag-green {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      color: #4ade80;
+    }
+
+    .green-reward {
+      font-size: 10px;
+      font-weight: 800;
+      color: #bbf7d0;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .day-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 6px 2px;
       text-align: center;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      margin-top: 4px;
+      gap: 2px;
     }
 
-    .workspace-icon {
-      font-size: 32px;
-    }
-
-    .workspace-card h3 {
-      font-size: 15px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .workspace-card p {
-      font-size: 12px;
+    .day-box .d-num {
+      font-size: 9px;
+      font-weight: 700;
       color: var(--text-muted);
-      line-height: 1.5;
+    }
+
+    .day-box .d-plus {
+      font-size: 10px;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .day-box.claimed {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .day-box.today {
+      border-color: #4ade80;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-checkin {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #06130a;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .btn-checkin:disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    /* Lingkaran Ungu: Roulette Real Berputar */
+    .box-purple {
+      background: linear-gradient(160deg, #1b1126, #100c16);
+      border: 1.5px solid rgba(168, 85, 247, 0.55);
+      border-radius: 22px;
+      padding: 18px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 8px 30px rgba(168, 85, 247, 0.18);
+    }
+
+    .purple-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .box-tag-purple {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #d8b4fe;
+    }
+
+    .spin-limit-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: #f3e8ff;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 266px;
+      height: 266px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 24px solid #ffffff;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.75));
+    }
+
+    .wheel-ring {
+      width: 256px;
+      height: 256px;
+      border-radius: 50%;
+      padding: 6px;
+      background: conic-gradient(#a855f7, #ec4899, #f59e0b, #a855f7);
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+      transform: rotate(0deg);
+      transition: transform 4.2s cubic-bezier(0.14, 0.84, 0.18, 1);
+    }
+
+    .wheel-center-cap {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #2c1b3d, #110b17);
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .spin-result-banner {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e9d5ff;
+    }
+
+    .btn-spin {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #9333ea, #c026d3);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(168, 85, 247, 0.4);
+    }
+
+    .btn-spin:active {
+      transform: scale(0.97);
+    }
+
+    .btn-spin:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     /* Bottom Navigation */
@@ -238,10 +582,6 @@
       gap: 2px;
       transform: translateY(-14px);
       box-shadow: 0 0 22px var(--accent-glow), 0 8px 18px rgba(0, 0, 0, 0.6);
-    }
-
-    .nav-pola-btn:active {
-      transform: translateY(-11px) scale(0.94);
     }
 
     .nav-pola-btn .pola-icon {
@@ -332,6 +672,7 @@
 </head>
 <body>
   <div class="container">
+    <!-- Header -->
     <div class="header">
       <div class="brand">🎲 DADU MINI APP</div>
       <div class="header-right">
@@ -340,17 +681,83 @@
 
         <div class="more-menu" id="more-menu">
           <a class="more-item" href="loading.html?next=rules.html" onclick="vibrate()">📜 Rules & Panduan</a>
-          <button class="more-item" type="button" onclick="showDevPopup('Fitur Tambahan')">🧩 Fitur Lainnya</button>
+          <button class="more-item" type="button" onclick="showDevPopup('Sistem Referral')">👥 Referral (Saldo + Limit)</button>
           <a class="more-item" href="loading.html?next=index.html" onclick="vibrate()">🔄 Refresh</a>
         </div>
       </div>
     </div>
 
-    <!-- Area Beranda Kosong (Siap Diisi Fitur Utama) -->
-    <div class="workspace-card">
-      <div class="workspace-icon">🎲</div>
-      <h3>Halaman Utama Siap</h3>
-      <p>Konten utama belum ditambahkan. Pilih menu di bawah atau tombol titik tiga di pojok kanan atas.</p>
+    <!-- Baris Atas: Kotak Merah (Redeem) & Kotak Kuning (Saldo + Limit) -->
+    <div class="top-grid">
+      <!-- Kotak Merah: Kode Redeem -->
+      <div class="box-red" id="redeem-box">
+        <div class="box-tag-red">
+          <span>🎟️ KODE REDEEM</span>
+        </div>
+        <input
+          type="text"
+          id="redeem-input"
+          class="redeem-input"
+          placeholder="Masukkan kode..."
+        />
+        <button type="button" class="btn-redeem" onclick="handleRedeem()">REDEEM</button>
+        <div class="redeem-status" id="redeem-status">Siap saat bot terhubung</div>
+      </div>
+
+      <!-- Kotak Kuning: Saldo & Limit (Pola vs Spin Terpisah) -->
+      <div class="box-yellow">
+        <div class="box-tag-yellow">💰 SALDO & LIMIT</div>
+        <div class="saldo-val" id="saldo-display">Rp 0</div>
+        <div class="limit-pills">
+          <div class="limit-row">
+            <span>Limit Pola</span>
+            <strong id="pola-limit-display">25</strong>
+          </div>
+          <div class="limit-row">
+            <span>Limit Spin</span>
+            <strong id="spin-limit-display">3</strong>
+          </div>
+        </div>
+        <a href="loading.html?next=tarik.html" class="btn-tarik-mini" onclick="vibrate()">TARIK SALDO</a>
+      </div>
+    </div>
+
+    <!-- Kotak Hijau: Check-In Harian (1-7 Hari, +2 Limit) -->
+    <div class="box-green">
+      <div class="green-top">
+        <div class="box-tag-green">📅 CHECK-IN HARIAN</div>
+        <div class="green-reward">Hari 1–7 • +2 Limit</div>
+      </div>
+
+      <div class="days-grid" id="days-grid"></div>
+
+      <button type="button" class="btn-checkin" id="checkin-btn" onclick="claimCheckIn()">
+        KLAIM CHECK-IN (+2 LIMIT)
+      </button>
+    </div>
+
+    <!-- Lingkaran Ungu: Roulette Real Berputar -->
+    <div class="box-purple">
+      <div class="purple-header">
+        <div class="box-tag-purple">🎡 ROULETTE SPIN</div>
+        <div class="spin-limit-badge">Spin: <span id="spin-badge-count">3</span></div>
+      </div>
+
+      <div class="wheel-stage">
+        <div class="wheel-pointer"></div>
+        <div class="wheel-ring">
+          <svg class="wheel-svg" id="roulette-wheel" viewBox="0 0 240 240"></svg>
+        </div>
+        <div class="wheel-center-cap">SPIN</div>
+      </div>
+
+      <div class="spin-result-banner" id="spin-result">
+        Tekan SPIN untuk memutar roda hadiah
+      </div>
+
+      <button type="button" class="btn-spin" id="spin-btn" onclick="spinRoulette()">
+        ⚡ SPIN ROULETTE
+      </button>
     </div>
   </div>
 
@@ -391,7 +798,7 @@
     <div class="dev-modal-box">
       <div class="dev-badge">🚧 DALAM PENGEMBANGAN</div>
       <h3 id="dev-feature-title">Fitur Belum Tersedia</h3>
-      <p>Fitur ini masih dalam pengembangan dan akan segera hadir di update berikutnya.</p>
+      <p id="dev-feature-desc">Fitur ini masih dalam pengembangan dan akan segera hadir di update berikutnya.</p>
       <button class="dev-btn-close" type="button" onclick="closeDevPopup()">MENGERTI</button>
     </div>
   </div>
@@ -406,6 +813,261 @@
       document.getElementById("tg-user").textContent = user.username ? `@${user.username}` : user.first_name;
     }
 
+    // Penyimpanan lokal sementara (user baru dapat 25 limit pola, limit spin terpisah)
+    const STORAGE_KEY = "dadugo_user_state_v1";
+    const defaultState = {
+      saldo: 0,
+      polaLimit: 25,
+      spinLimit: 3,
+      checkInDay: 0,      // 0..7
+      lastCheckInDate: "" // YYYY-MM-DD
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    let state = loadState();
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function refreshUI() {
+      document.getElementById("saldo-display").textContent = formatRupiah(state.saldo);
+      document.getElementById("pola-limit-display").textContent = state.polaLimit;
+      document.getElementById("spin-limit-display").textContent = state.spinLimit;
+      document.getElementById("spin-badge-count").textContent = state.spinLimit;
+
+      const todayKey = getTodayKey();
+      const alreadyClaimedToday = state.lastCheckInDate === todayKey;
+      const nextDay = Math.min(state.checkInDay + 1, 7);
+
+      const daysGrid = document.getElementById("days-grid");
+      daysGrid.innerHTML = Array.from({ length: 7 }, (_, idx) => {
+        const dayNum = idx + 1;
+        const isClaimed = dayNum <= state.checkInDay;
+        const isTodayTarget = !alreadyClaimedToday && dayNum === nextDay;
+        const cls = ["day-box", isClaimed ? "claimed" : "", isTodayTarget ? "today" : ""].join(" ").trim();
+        return `
+          <div class="${cls}">
+            <span class="d-num">H${dayNum}</span>
+            <span class="d-plus">+2</span>
+          </div>
+        `;
+      }).join("");
+
+      const checkBtn = document.getElementById("checkin-btn");
+      if (alreadyClaimedToday) {
+        checkBtn.disabled = true;
+        checkBtn.textContent = `SUDAH KLAIM HARI KE-${state.checkInDay}`;
+      } else if (state.checkInDay >= 7) {
+        checkBtn.disabled = false;
+        checkBtn.textContent = "RESET SIKLUS & KLAIM (+2 LIMIT)";
+      } else {
+        checkBtn.disabled = false;
+        checkBtn.textContent = `KLAIM HARI KE-${nextDay} (+2 LIMIT)`;
+      }
+
+      const spinBtn = document.getElementById("spin-btn");
+      spinBtn.disabled = isSpinning || state.spinLimit <= 0;
+      if (state.spinLimit <= 0 && !isSpinning) {
+        spinBtn.textContent = "LIMIT SPIN HABIS";
+      } else if (!isSpinning) {
+        spinBtn.textContent = `⚡ SPIN ROULETTE (${state.spinLimit})`;
+      }
+    }
+
+    // Kotak Merah: Kode Redeem (siap saat bot tersambung + efek visual)
+    function handleRedeem() {
+      const input = document.getElementById("redeem-input");
+      const statusEl = document.getElementById("redeem-status");
+      const boxRed = document.getElementById("redeem-box");
+      const code = input.value.trim().toUpperCase();
+
+      if (!code) {
+        statusEl.textContent = "Isi kode redeem dulu";
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        return;
+      }
+
+      // Efek animasi & haptic saat menekan redeem
+      boxRed.classList.remove("redeem-fx");
+      void boxRed.offsetWidth;
+      boxRed.classList.add("redeem-fx");
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+
+      statusEl.textContent = `Kode "${code}" dikirim • Menunggu bot aktif`;
+      showDevPopup(
+        "Kode Redeem",
+        `Kode "${code}" sudah diproses dengan efek redeem. Validasi & hadiah otomatis akan aktif penuh saat bot Telegram sudah menyala dan tersambung ke website.`
+      );
+    }
+
+    // Kotak Hijau: Check-In Harian (Hari 1-7, +2 limit)
+    function claimCheckIn() {
+      const todayKey = getTodayKey();
+      if (state.lastCheckInDate === todayKey) return;
+
+      if (state.checkInDay >= 7) {
+        state.checkInDay = 0;
+      }
+
+      state.checkInDay += 1;
+      state.lastCheckInDate = todayKey;
+      state.polaLimit += 2;
+      saveState();
+      refreshUI();
+
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      document.getElementById("spin-result").textContent =
+        `Check-In Hari ke-${state.checkInDay} berhasil! +2 Limit Pola (Total: ${state.polaLimit})`;
+    }
+
+    // Lingkaran Ungu: Roulette 9 Segmen + Bobot Random (Banyakin Zonk, Jarang Uang Gede)
+    const prizes = [
+      { label: "1.000 Rp", amount: 1000, isZonk: false, weight: 14, color: "#5b21b6" },
+      { label: "Zonk",     amount: 0,    isZonk: true,  weight: 22, color: "#1e162b" },
+      { label: "200 Rp",   amount: 200,  isZonk: false, weight: 18, color: "#6d28d9" },
+      { label: "500 Rp",   amount: 500,  isZonk: false, weight: 16, color: "#281c3a" },
+      { label: "Zonk",     amount: 0,    isZonk: true,  weight: 22, color: "#1a1326" },
+      { label: "3.000 Rp", amount: 3000, isZonk: false, weight: 5,  color: "#7e22ce" },
+      { label: "Zonk",     amount: 0,    isZonk: true,  weight: 22, color: "#221833" },
+      { label: "15.000 Rp",amount: 15000,isZonk: false, weight: 1,  color: "#be185d" },
+      { label: "Zonk",     amount: 0,    isZonk: true,  weight: 22, color: "#171122" }
+    ];
+
+    const segCount = prizes.length;
+    const segAngle = 360 / segCount;
+    let currentWheelRotation = 0;
+    let isSpinning = false;
+
+    function buildRouletteSVG() {
+      const svg = document.getElementById("roulette-wheel");
+      const cx = 120;
+      const cy = 120;
+      const r = 116;
+
+      function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+        const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
+        return {
+          x: centerX + radius * Math.cos(angleInRadians),
+          y: centerY + radius * Math.sin(angleInRadians)
+        };
+      }
+
+      function describeWedge(x, y, radius, startAngle, endAngle) {
+        const start = polarToCartesian(x, y, radius, endAngle);
+        const end = polarToCartesian(x, y, radius, startAngle);
+        const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+        return [
+          "M", x, y,
+          "L", start.x, start.y,
+          "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y,
+          "Z"
+        ].join(" ");
+      }
+
+      const parts = [];
+      prizes.forEach((p, i) => {
+        const startA = i * segAngle;
+        const endA = startA + segAngle;
+        const midA = startA + segAngle / 2;
+        const textPos = polarToCartesian(cx, cy, r * 0.66, midA);
+
+        parts.push(`<path d="${describeWedge(cx, cy, r, startA, endA)}" fill="${p.color}" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />`);
+        parts.push(
+          `<text x="${textPos.x.toFixed(1)}" y="${textPos.y.toFixed(1)}" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${midA}, ${textPos.x.toFixed(1)}, ${textPos.y.toFixed(1)})">${p.label}</text>`
+        );
+      });
+
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" />`);
+      svg.innerHTML = parts.join("");
+    }
+
+    function pickWeightedIndex() {
+      const totalWeight = prizes.reduce((acc, item) => acc + item.weight, 0);
+      let rand = Math.random() * totalWeight;
+      for (let i = 0; i < prizes.length; i++) {
+        rand -= prizes[i].weight;
+        if (rand <= 0) return i;
+      }
+      return 1; // fallback zonk
+    }
+
+    function spinRoulette() {
+      if (isSpinning) return;
+      if (state.spinLimit <= 0) {
+        showDevPopup("Limit Spin Habis", "Limit spin kamu sudah habis. Limit spin terpisah dari limit pola.");
+        return;
+      }
+
+      isSpinning = true;
+      state.spinLimit -= 1;
+      saveState();
+
+      const spinBtn = document.getElementById("spin-btn");
+      const banner = document.getElementById("spin-result");
+      const wheel = document.getElementById("roulette-wheel");
+
+      spinBtn.disabled = true;
+      spinBtn.textContent = "SEDANG BERPUTAR...";
+      banner.textContent = "Roda roulette sedang berputar...";
+      document.getElementById("spin-limit-display").textContent = state.spinLimit;
+      document.getElementById("spin-badge-count").textContent = state.spinLimit;
+
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+
+      const targetIndex = pickWeightedIndex();
+      const prize = prizes[targetIndex];
+
+      // Pusat segmen ke-targetIndex berada pada sudut (targetIndex + 0.5) * segAngle searah jarum jam.
+      // Agar berada di atas (jam 12 / 0 deg), rotasi akhir modulo 360 harus sama dengan (360 - centerAngle) % 360.
+      const centerAngle = (targetIndex + 0.5) * segAngle;
+      const desiredMod = (360 - centerAngle + 360) % 360;
+      const currentMod = ((currentWheelRotation % 360) + 360) % 360;
+      const deltaToTarget = (desiredMod - currentMod + 360) % 360;
+      const extraSpins = 6 * 360; // 6 putaran penuh biar terasa real berputar
+
+      currentWheelRotation += extraSpins + deltaToTarget;
+      wheel.style.transform = `rotate(${currentWheelRotation}deg)`;
+
+      setTimeout(() => {
+        if (!prize.isZonk && prize.amount > 0) {
+          state.saldo += prize.amount;
+          saveState();
+          banner.textContent = `🎉 Selamat! Kamu dapat ${prize.label}`;
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        } else {
+          banner.textContent = "💨 Zonk! Coba putar lagi di kesempatan berikutnya";
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
+        }
+
+        isSpinning = false;
+        refreshUI();
+      }, 4250);
+    }
+
     function toggleMenu(e) {
       e.stopPropagation();
       vibrate();
@@ -417,10 +1079,11 @@
       if (menu) menu.classList.remove("show");
     });
 
-    function showDevPopup(featureName = "Fitur Ini") {
+    function showDevPopup(featureName = "Fitur Ini", customDesc = "Fitur ini masih dalam pengembangan dan akan segera hadir di update berikutnya.") {
       const menu = document.getElementById("more-menu");
       if (menu) menu.classList.remove("show");
       document.getElementById("dev-feature-title").textContent = featureName;
+      document.getElementById("dev-feature-desc").textContent = customDesc;
       document.getElementById("dev-modal").classList.add("show");
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
     }
@@ -435,6 +1098,9 @@
         tg.HapticFeedback.impactOccurred("light");
       }
     }
+
+    buildRouletteSVG();
+    refreshUI();
   </script>
 </body>
 </html>
