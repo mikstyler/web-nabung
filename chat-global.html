@@ -34,6 +34,7 @@
       border: 2px solid var(--pink-200);
       background: var(--pink-100);
       flex-shrink: 0;
+      cursor: pointer;
     }
     .msg-bubble {
       padding: 10px 13px;
@@ -56,6 +57,7 @@
       font-weight: 800;
       color: var(--pink-600);
       margin-bottom: 3px;
+      cursor: pointer;
     }
     .msg-text { font-size: 0.88rem; line-height: 1.45; }
     .msg-meta {
@@ -119,14 +121,19 @@
       display: flex;
       gap: 8px;
     }
+    .user-sheet-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
   <main class="container">
-    <div class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;">
+    <div class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <div>
-        <div style="font-weight:800;font-size:0.95rem;">🌍 Chat Global KucingMew</div>
-        <div style="font-size:0.75rem;color:var(--muted);">Klik <b>Balas ←</b> pada pesan untuk membalas ke kiri</div>
+        <div style="font-weight:800;font-size:0.95rem;">Chat Global KucingMew</div>
+        <div style="font-size:0.74rem;color:var(--muted);">Ketuk foto/nama untuk <b>Chat</b> atau <b>Kunjungi Profile</b></div>
       </div>
       <button class="btn-soft btn-fx" onclick="loadGlobalChat()">↻ Segarkan</button>
     </div>
@@ -177,6 +184,42 @@
       renderMessages();
     }
 
+    function openMemberOptions(targetUserId, fallbackName, fallbackHandle) {
+      if (targetUserId === me.id) {
+        window.location.href = "profile.html";
+        return;
+      }
+      const u = dbCache.users.find((item) => item.id === targetUserId);
+      const name = (u && u.name) || fallbackName || "Member";
+      const handle = (u && u.username) || fallbackHandle || "member";
+      const avatar = (u && u.avatar) || CONFIG.DEFAULT_AVATAR;
+
+      const overlay = document.createElement("div");
+      overlay.className = "km-modal-overlay";
+      overlay.innerHTML = `
+        <div class="km-modal">
+          <img src="${escapeHtml(avatar)}" alt="${escapeHtml(name)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2.5px solid var(--pink-400);margin:0 auto 10px;display:block;" />
+          <h3>${escapeHtml(name)}</h3>
+          <p>@${escapeHtml(handle)}</p>
+          <div class="user-sheet-btns">
+            <button class="btn-soft btn-fx" id="optVisit">Kunjungi Profile</button>
+            <button class="btn-pink btn-fx" id="optChat">Chat</button>
+          </div>
+          <button class="btn-soft btn-fx" id="optClose" style="width:100%;margin-top:10px;background:#fff;">Tutup</button>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      overlay.querySelector("#optClose").onclick = () => overlay.remove();
+      overlay.querySelector("#optVisit").onclick = () => {
+        overlay.remove();
+        window.location.href = `user.html?id=${encodeURIComponent(targetUserId)}`;
+      };
+      overlay.querySelector("#optChat").onclick = () => {
+        overlay.remove();
+        window.location.href = `chat.html?with=${encodeURIComponent(targetUserId)}`;
+      };
+    }
+
     function renderMessages() {
       const stream = document.getElementById("globalStream");
       const list = dbCache.globalChats || [];
@@ -186,21 +229,22 @@
         const senderUser = dbCache.users.find((u) => u.id === m.userId);
         const avatar = (senderUser && senderUser.avatar) || m.avatar || CONFIG.DEFAULT_AVATAR;
         const senderName = (senderUser && senderUser.name) || m.name || m.username;
+        const senderHandle = (senderUser && senderUser.username) || m.username;
 
         const replyHTML = m.replyTo
-          ? `<div class="reply-quote"><b>← ${m.replyTo.name}</b>: ${m.replyTo.text.replace(/</g, "&lt;")}</div>`
+          ? `<div class="reply-quote"><b>← ${escapeHtml(m.replyTo.name)}</b>: ${escapeHtml(m.replyTo.text)}</div>`
           : "";
 
         return `
           <div class="msg-row ${isMine ? "mine" : "other"}">
-            ${!isMine ? `<img src="${avatar}" alt="${senderName}" class="msg-avatar" />` : ""}
+            ${!isMine ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(senderName)}" class="msg-avatar" onclick="openMemberOptions('${escapeHtml(m.userId)}', '${escapeHtml(senderName)}', '${escapeHtml(senderHandle)}')" />` : ""}
             <div class="msg-bubble">
-              ${!isMine ? `<div class="msg-sender">${senderName} <span style="font-weight:500;opacity:0.75;">@${m.username}</span></div>` : ""}
+              ${!isMine ? `<div class="msg-sender" onclick="openMemberOptions('${escapeHtml(m.userId)}', '${escapeHtml(senderName)}', '${escapeHtml(senderHandle)}')">${escapeHtml(senderName)} <span style="font-weight:500;opacity:0.75;">@${escapeHtml(senderHandle)}</span></div>` : ""}
               ${replyHTML}
-              <div class="msg-text">${m.text.replace(/</g, "&lt;")}</div>
+              <div class="msg-text">${escapeHtml(m.text)}</div>
               <div class="msg-meta">
                 <span>${timeAgo(m.createdAt)}</span>
-                <button type="button" class="reply-btn-mini" onclick="setReply('${m.id}')">← Balas</button>
+                <button type="button" class="reply-btn-mini" onclick="setReply('${escapeHtml(m.id)}')">← Balas</button>
               </div>
             </div>
           </div>
@@ -253,7 +297,7 @@
           id: "notif_" + Date.now(),
           toUserId: activeReply.userId,
           type: "reply",
-          title: "Balasan di Chat Global ←",
+          title: "Balasan di Chat Global",
           message: `@${me.username} membalas pesanmu: "${text}"`,
           read: false,
           createdAt: Date.now()
