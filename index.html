@@ -2,1137 +2,249 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dadu Mini App - Home</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KucingMew — Home</title>
+  <link rel="stylesheet" href="style.css" />
   <style>
-    :root {
-      --bg-dark: #0a0a0c;
-      --card-bg: #141419;
-      --accent-red: #ff2a4b;
-      --accent-glow: rgba(255, 42, 75, 0.4);
-      --accent-yellow: #f5b921;
-      --accent-green: #22c55e;
-      --accent-purple: #a855f7;
-      --text-main: #ffffff;
-      --text-muted: #8e8e98;
-      --border-color: rgba(255, 42, 75, 0.25);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 16px 16px 104px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .header {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: relative;
-      z-index: 20;
-    }
-
-    .brand {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--accent-red);
-      text-shadow: 0 0 12px var(--accent-glow);
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-    }
-
-    .user-badge {
-      font-size: 12px;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 5px 10px;
-      border-radius: 20px;
-      color: var(--text-muted);
-    }
-
-    .btn-more {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
-      background: #1c1c24;
-      color: #fff;
-      font-size: 18px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .more-menu {
-      display: none;
-      position: absolute;
-      top: 42px;
-      right: 0;
-      width: 195px;
-      background: #181820;
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 6px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-      flex-direction: column;
-      gap: 4px;
-      z-index: 30;
-    }
-
-    .more-menu.show {
-      display: flex;
-    }
-
-    .more-item {
-      text-decoration: none;
-      color: var(--text-main);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 10px 12px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: transparent;
-      border: none;
-      width: 100%;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .more-item:hover,
-    .more-item:active {
-      background: rgba(255, 42, 75, 0.16);
-      color: var(--accent-red);
-    }
-
-    .top-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 10px;
-    }
-
-    .box-red {
-      background: linear-gradient(155deg, #211116, #130c0f);
-      border: 1.5px solid rgba(255, 42, 75, 0.55);
-      border-radius: 18px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 9px;
-      box-shadow: 0 6px 22px rgba(255, 42, 75, 0.12);
-      position: relative;
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
       overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
     }
-
-    .box-red.redeem-fx {
-      animation: redeemPulse 0.65s ease;
-    }
-
-    @keyframes redeemPulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 42, 75, 0); }
-      45% { transform: scale(1.02); box-shadow: 0 0 28px rgba(255, 42, 75, 0.75); }
-      100% { transform: scale(1); box-shadow: 0 6px 22px rgba(255, 42, 75, 0.12); }
-    }
-
-    .box-tag-red {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.7px;
-      color: #ff4d6a;
-    }
-
-    .redeem-input {
-      width: 100%;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 42, 75, 0.35);
-      border-radius: 10px;
-      padding: 8px 10px;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      outline: none;
-    }
-
-    .redeem-input::placeholder {
-      color: #777784;
-      text-transform: none;
-      letter-spacing: 0;
-      font-weight: 500;
-    }
-
-    .btn-redeem {
-      width: 100%;
-      padding: 9px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(90deg, #ff1e42, #cf1130);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(255, 42, 75, 0.35);
-    }
-
-    .btn-redeem:active {
-      transform: scale(0.97);
-    }
-
-    .redeem-status {
-      font-size: 10px;
-      color: #b4b4c0;
-      min-height: 13px;
-      line-height: 1.25;
-    }
-
-    .box-yellow {
-      background: linear-gradient(155deg, #211c10, #13110b);
-      border: 1.5px solid rgba(245, 185, 33, 0.55);
-      border-radius: 18px;
-      padding: 13px;
+    .post-head {
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 6px 22px rgba(245, 185, 33, 0.1);
-    }
-
-    .box-tag-yellow {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.7px;
-      color: var(--accent-yellow);
-    }
-
-    .saldo-val {
-      font-size: 18px;
-      font-weight: 900;
-      color: #ffffff;
-    }
-
-    .limit-pills {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .limit-row {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 5px 8px;
-      border-radius: 8px;
-      color: var(--text-muted);
-    }
-
-    .limit-row strong {
-      color: #fff;
-      font-size: 11px;
-    }
-
-    .btn-tarik-mini {
-      text-decoration: none;
-      text-align: center;
-      width: 100%;
-      padding: 7px;
-      border-radius: 9px;
-      background: rgba(245, 185, 33, 0.16);
-      border: 1px solid rgba(245, 185, 33, 0.45);
-      color: var(--accent-yellow);
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .box-green {
-      background: linear-gradient(155deg, #102117, #0c140f);
-      border: 1.5px solid rgba(34, 197, 94, 0.5);
-      border-radius: 18px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
       gap: 10px;
-      box-shadow: 0 6px 22px rgba(34, 197, 94, 0.1);
+      padding: 12px 14px;
     }
-
-    .green-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .box-tag-green {
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.7px;
-      color: #4ade80;
-    }
-
-    .green-reward {
-      font-size: 10px;
-      font-weight: 800;
-      color: #bbf7d0;
-      background: rgba(34, 197, 94, 0.16);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 3px 8px;
-      border-radius: 99px;
-    }
-
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-    }
-
-    .day-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 6px 2px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .day-box .d-num {
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .day-box .d-plus {
-      font-size: 10px;
-      font-weight: 900;
-      color: #4ade80;
-    }
-
-    .day-box.claimed {
-      background: rgba(34, 197, 94, 0.18);
-      border-color: rgba(34, 197, 94, 0.55);
-    }
-
-    .day-box.today {
-      border-color: #4ade80;
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
-    }
-
-    .btn-checkin {
-      width: 100%;
-      padding: 10px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(90deg, #16a34a, #22c55e);
-      color: #06130a;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-    }
-
-    .btn-checkin:disabled {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-muted);
-      cursor: not-allowed;
-    }
-
-    .box-purple {
-      background: linear-gradient(160deg, #1b1126, #100c16);
-      border: 1.5px solid rgba(168, 85, 247, 0.55);
-      border-radius: 22px;
-      padding: 18px 14px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 8px 30px rgba(168, 85, 247, 0.18);
-    }
-
-    .purple-header {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .box-tag-purple {
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      color: #d8b4fe;
-    }
-
-    .spin-limit-badge {
-      font-size: 11px;
-      font-weight: 800;
-      color: #f3e8ff;
-      background: rgba(168, 85, 247, 0.2);
-      border: 1px solid rgba(168, 85, 247, 0.45);
-      padding: 4px 10px;
-      border-radius: 99px;
-    }
-
-    .wheel-stage {
-      position: relative;
-      width: 266px;
-      height: 266px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .wheel-pointer {
-      position: absolute;
-      top: -8px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 15;
-      width: 0;
-      height: 0;
-      border-left: 13px solid transparent;
-      border-right: 13px solid transparent;
-      border-top: 24px solid #ffffff;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.75));
-    }
-
-    .wheel-ring {
-      width: 256px;
-      height: 256px;
+    .post-avatar {
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      padding: 6px;
-      background: conic-gradient(#a855f7, #ec4899, #f59e0b, #a855f7);
-      box-shadow: 0 0 28px rgba(168, 85, 247, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.6);
+      object-fit: cover;
+      border: 2px solid var(--pink-200);
+      background: var(--pink-100);
     }
-
-    .wheel-svg {
+    .post-img {
       width: 100%;
-      height: 100%;
-      border-radius: 50%;
+      max-height: 420px;
+      object-fit: cover;
       display: block;
-      transform: rotate(0deg);
-      transition: transform 4.2s cubic-bezier(0.14, 0.84, 0.18, 1);
+      background: var(--bg-soft);
     }
-
-    .wheel-center-cap {
-      position: absolute;
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #2c1b3d, #110b17);
-      border: 3px solid #ffffff;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+    .post-body { padding: 12px 14px 14px; }
+    .post-actions {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 900;
-      color: #fff;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .spin-result-banner {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(168, 85, 247, 0.3);
-      border-radius: 12px;
-      padding: 10px 12px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #e9d5ff;
-    }
-
-    .btn-spin {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(90deg, #9333ea, #c026d3);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.7px;
-      cursor: pointer;
-      box-shadow: 0 6px 22px rgba(168, 85, 247, 0.4);
-    }
-
-    .btn-spin:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .bottom-nav-wrap {
-      position: fixed;
-      bottom: 12px;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: center;
-      padding: 0 14px;
-      z-index: 50;
-      pointer-events: none;
-    }
-
-    .bottom-nav {
-      pointer-events: auto;
-      width: 100%;
-      max-width: 420px;
-      height: 64px;
-      background: rgba(20, 20, 26, 0.96);
-      border: 1px solid var(--border-color);
-      border-radius: 22px;
-      padding: 0 10px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(10px);
-    }
-
-    .nav-item {
-      text-decoration: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 10px;
-      font-weight: 700;
-    }
-
-    .nav-item .nav-icon {
-      font-size: 17px;
-      line-height: 1;
-    }
-
-    .nav-item.active {
-      color: var(--accent-red);
-    }
-
-    .nav-pola-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .nav-pola-btn {
-      text-decoration: none;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #ff2e4f, #c91130);
-      border: 3px solid #0a0a0c;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      transform: translateY(-14px);
-      box-shadow: 0 0 22px var(--accent-glow), 0 8px 18px rgba(0, 0, 0, 0.6);
-    }
-
-    .nav-pola-btn .pola-icon {
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    .nav-pola-btn .pola-label {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-    }
-
-    .dev-modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .dev-modal-backdrop.show {
-      display: flex;
-    }
-
-    .dev-modal-box {
-      width: 100%;
-      max-width: 340px;
-      background: linear-gradient(145deg, #191922, #111116);
-      border: 1px solid rgba(255, 42, 75, 0.4);
-      border-radius: 20px;
-      padding: 22px 18px;
-      text-align: center;
-      box-shadow: 0 12px 35px rgba(255, 42, 75, 0.22);
-    }
-
-    .dev-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      color: var(--accent-red);
-      background: rgba(255, 42, 75, 0.14);
-      border: 1px solid rgba(255, 42, 75, 0.35);
-      padding: 5px 12px;
-      border-radius: 99px;
-      margin-bottom: 12px;
-    }
-
-    .dev-modal-box h3 {
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
+      gap: 10px;
       margin-bottom: 8px;
     }
-
-    .dev-modal-box p {
-      font-size: 13px;
-      color: #9a9aa6;
+    .act-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .act-pill.liked {
+      background: var(--pink-100);
+      border-color: var(--pink-400);
+      color: var(--pink-600);
+    }
+    .post-caption {
+      font-size: 0.9rem;
       line-height: 1.5;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
     }
-
-    .dev-btn-close {
-      width: 100%;
-      padding: 12px;
-      border: none;
+    .comment-list {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .comment-item {
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .comment-item:last-child { margin-bottom: 0; }
+    .comment-form {
+      display: flex;
+      gap: 8px;
+    }
+    .comment-form input {
+      flex: 1;
+      padding: 9px 12px;
       border-radius: 12px;
-      background: linear-gradient(90deg, #ff1e42, #d41434);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
     }
+    .comment-form input:focus { border-color: var(--pink-500); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="brand">🎲 DADU MINI APP</div>
-      <div class="header-right">
-        <div class="user-badge" id="tg-user">Guest</div>
-        <button class="btn-more" id="more-btn" type="button" aria-label="Menu Fitur" onclick="toggleMenu(event)">⋮</button>
-        <div class="more-menu" id="more-menu">
-          <a class="more-item" href="loading.html?next=rules.html" onclick="vibrate()">📜 Rules & Panduan</a>
-          <button class="more-item" type="button" onclick="showDevPopup('Fitur masih dalam pengembangan')">👥 Referral (Saldo + Limit)</button>
-          <a class="more-item" href="loading.html?next=index.html" onclick="vibrate()">🔄 Refresh</a>
-        </div>
+  <main class="container">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-weight:800;font-size:1rem;">Beranda KucingMew 🐾</div>
+        <div style="font-size:0.8rem;color:var(--muted);">Lihat foto seru member. Mau upload foto? Buka tab <b>Profile</b>.</div>
       </div>
+      <a href="profile.html" class="btn-soft btn-fx" style="text-decoration:none;white-space:nowrap;">+ Post Foto</a>
     </div>
+    <div id="feedList"></div>
+  </main>
 
-    <div class="top-grid">
-      <div class="box-red" id="redeem-box">
-        <div class="box-tag-red">🎟️ KODE REDEEM</div>
-        <input type="text" id="redeem-input" class="redeem-input" placeholder="Masukkan kode..." />
-        <button type="button" class="btn-redeem" onclick="handleRedeem()">REDEEM</button>
-        <div class="redeem-status" id="redeem-status">Siap saat bot terhubung</div>
-      </div>
-
-      <div class="box-yellow">
-        <div class="box-tag-yellow">💰 SALDO & LIMIT</div>
-        <div class="saldo-val" id="saldo-display">Rp 0</div>
-        <div class="limit-pills">
-          <div class="limit-row">
-            <span>Limit Pola</span>
-            <strong id="pola-limit-display">25</strong>
-          </div>
-          <div class="limit-row">
-            <span>Limit Spin</span>
-            <strong id="spin-limit-display">3</strong>
-          </div>
-        </div>
-        <a href="loading.html?next=tarik.html" class="btn-tarik-mini" onclick="vibrate()">TARIK SALDO</a>
-      </div>
-    </div>
-
-    <div class="box-green">
-      <div class="green-top">
-        <div class="box-tag-green">📅 CHECK-IN HARIAN</div>
-        <div class="green-reward">Hari 1–7 • +2 Limit</div>
-      </div>
-      <div class="days-grid" id="days-grid"></div>
-      <button type="button" class="btn-checkin" id="checkin-btn" onclick="claimCheckIn()">
-        KLAIM CHECK-IN (+2 LIMIT)
-      </button>
-    </div>
-
-    <div class="box-purple">
-      <div class="purple-header">
-        <div class="box-tag-purple">🎡 ROULETTE SPIN</div>
-        <div class="spin-limit-badge">Spin: <span id="spin-badge-count">3</span></div>
-      </div>
-
-      <div class="wheel-stage">
-        <div class="wheel-pointer"></div>
-        <div class="wheel-ring">
-          <svg class="wheel-svg" id="roulette-wheel" viewBox="0 0 240 240"></svg>
-        </div>
-        <div class="wheel-center-cap">SPIN</div>
-      </div>
-
-      <div class="spin-result-banner" id="spin-result">
-        Tekan SPIN untuk memutar roda hadiah
-      </div>
-
-      <button type="button" class="btn-spin" id="spin-btn" onclick="spinRoulette()">
-        ⚡ SPIN ROULETTE
-      </button>
-    </div>
-  </div>
-
-  <div class="bottom-nav-wrap">
-    <nav class="bottom-nav">
-      <a class="nav-item active" href="index.html" onclick="vibrate()"><span class="nav-icon">🏠</span><span>Home</span></a>
-      <a class="nav-item" href="loading.html?next=riwayat.html" onclick="vibrate()"><span class="nav-icon">🕒</span><span>Riwayat</span></a>
-      <div class="nav-pola-wrap">
-        <a class="nav-pola-btn" href="loading.html?next=pola.html" onclick="vibrate()"><span class="pola-icon">🎯</span><span class="pola-label">POLA</span></a>
-      </div>
-      <a class="nav-item" href="loading.html?next=tarik.html" onclick="vibrate()"><span class="nav-icon">💸</span><span>Tarik</span></a>
-      <a class="nav-item" href="loading.html?next=profile.html" onclick="vibrate()"><span class="nav-icon">👤</span><span>Profile</span></a>
-    </nav>
-  </div>
-
-  <div class="dev-modal-backdrop" id="dev-modal" onclick="closeDevPopup(event)">
-    <div class="dev-modal-box">
-      <div class="dev-badge">🚧 INFO</div>
-      <h3 id="dev-feature-title">Fitur masih dalam pengembangan</h3>
-      <p id="dev-feature-desc">Fitur masih dalam pengembangan</p>
-      <button class="dev-btn-close" type="button" onclick="closeDevPopup()">MENGERTI</button>
-    </div>
-  </div>
-
+  <script src="config.js"></script>
+  <script src="app.js"></script>
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    let dbCache = null;
+    let me = null;
 
-    // Isi dengan URL HTTPS server bot kamu jika sudah aktif, contoh: "https://api-dadugo.domainkamu.com"
-    const BOT_API_URL = "";
+    async function initHome() {
+      const uid = requireAuth();
+      if (!uid) return;
 
-    const user = tg.initDataUnsafe?.user;
-    if (user) {
-      document.getElementById("tg-user").textContent = user.username ? `@${user.username}` : user.first_name;
-    }
-
-    const STORAGE_KEY = "dadugo_user_state_v1";
-    const HISTORY_KEY = "dadugo_history_v1";
-    const defaultState = {
-      saldo: 0,
-      polaLimit: 25,
-      spinLimit: 3,
-      checkInDay: 0,
-      lastCheckInDate: ""
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { ...defaultState };
-        return { ...defaultState, ...JSON.parse(raw) };
-      } catch {
-        return { ...defaultState };
+      dbCache = await getDB();
+      me = dbCache.users.find((u) => u.id === uid);
+      if (!me) {
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = "login.html";
+        return;
       }
+
+      const unread = dbCache.notifications.filter((n) => n.toUserId === uid && !n.read).length;
+      renderChrome("home", unread);
+      renderFeed();
     }
 
-    function appendHistory(title, detail) {
-      try {
-        const raw = localStorage.getItem(HISTORY_KEY);
-        const list = raw ? JSON.parse(raw) : [];
-        list.unshift({
-          title,
-          detail,
-          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-        });
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
-      } catch {}
-    }
+    function renderFeed() {
+      const feed = document.getElementById("feedList");
+      if (!dbCache.posts.length) {
+        feed.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Belum ada postingan. Klik <b>Profile</b> untuk posting foto pertama!</div>`;
+        return;
+      }
 
-    function getUserMeta() {
-      return {
-        id: String(user?.id || "8945118379"),
-        name: user ? ([user.first_name, user.last_name].filter(Boolean).join(" ") || "User") : "Guest",
-        username: user?.username ? `@${user.username}` : "-"
-      };
-    }
-
-    async function pushUserToBot() {
-      if (!BOT_API_URL) return;
-      const meta = getUserMeta();
-      try {
-        const res = await fetch(`${BOT_API_URL}/api/sync`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            id: meta.id,
-            name: meta.name,
-            username: meta.username,
-            saldo: Number(state.saldo || 0),
-            polaLimit: Number(state.polaLimit ?? 25),
-            spinLimit: Number(state.spinLimit ?? 3),
-            checkInDay: Number(state.checkInDay || 0),
-            lastCheckInDate: state.lastCheckInDate || ""
-          })
-        });
-        const data = await res.json();
-        if (data && data.status && data.user) {
-          state = { ...state, ...data.user };
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-        }
-      } catch {}
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
-      pushUserToBot();
-    }
-
-    async function pullUserFromBot() {
-      if (!BOT_API_URL) return;
-      const meta = getUserMeta();
-      try {
-        const res = await fetch(`${BOT_API_URL}/api/user?id=${encodeURIComponent(meta.id)}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.status && data.user) {
-          state = { ...state, ...data.user };
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-          refreshUI();
-        }
-      } catch {}
-    }
-
-    let state = loadState();
-    let isSpinning = false;
-    let currentWheelRotation = 0;
-
-    function formatRupiah(num) {
-      return "Rp " + Number(num || 0).toLocaleString("id-ID");
-    }
-
-    function getTodayKey() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-
-    function refreshUI() {
-      document.getElementById("saldo-display").textContent = formatRupiah(state.saldo);
-      document.getElementById("pola-limit-display").textContent = state.polaLimit ?? 25;
-      document.getElementById("spin-limit-display").textContent = state.spinLimit ?? 3;
-      document.getElementById("spin-badge-count").textContent = state.spinLimit ?? 3;
-
-      const todayKey = getTodayKey();
-      const alreadyClaimedToday = state.lastCheckInDate === todayKey;
-      const nextDay = Math.min((state.checkInDay || 0) + 1, 7);
-
-      const daysGrid = document.getElementById("days-grid");
-      daysGrid.innerHTML = Array.from({ length: 7 }, (_, idx) => {
-        const dayNum = idx + 1;
-        const isClaimed = dayNum <= (state.checkInDay || 0);
-        const isTodayTarget = !alreadyClaimedToday && dayNum === nextDay;
-        const cls = ["day-box", isClaimed ? "claimed" : "", isTodayTarget ? "today" : ""].join(" ").trim();
-        return `
-          <div class="${cls}">
-            <span class="d-num">H${dayNum}</span>
-            <span class="d-plus">+2</span>
+      const sorted = [...dbCache.posts].sort((a, b) => b.createdAt - a.createdAt);
+      feed.innerHTML = sorted.map((p) => {
+        const isLiked = p.likes.includes(me.id);
+        const commentsHTML = (p.comments || []).map((c) => `
+          <div class="comment-item">
+            <b>@${c.username}</b>: ${c.text.replace(/</g, "&lt;")}
           </div>
+        `).join("");
+
+        return `
+          <article class="post-card" data-post-id="${p.id}">
+            <div class="post-head">
+              <img src="${p.avatar || CONFIG.DEFAULT_AVATAR}" alt="${p.username}" class="post-avatar" />
+              <div style="flex:1;">
+                <div style="font-weight:700;font-size:0.9rem;">${p.name}</div>
+                <div style="font-size:0.74rem;color:var(--muted);">@${p.username} • ${timeAgo(p.createdAt)}</div>
+              </div>
+            </div>
+            <img src="${p.image}" alt="Postingan ${p.username}" class="post-img" loading="lazy" />
+            <div class="post-body">
+              <div class="post-actions">
+                <button class="act-pill btn-fx ${isLiked ? "liked" : ""}" onclick="toggleLike('${p.id}')">
+                  <span>${isLiked ? "💗" : "🤍"}</span>
+                  <span>${p.likes.length}</span>
+                </button>
+                <span class="act-pill">💬 ${(p.comments || []).length}</span>
+              </div>
+              <div class="post-caption">
+                <b>@${p.username}</b> ${formatHashtags(p.caption || "")}
+              </div>
+              <div class="comment-list" id="comments-${p.id}">
+                ${commentsHTML || `<div style="font-size:0.78rem;color:var(--muted);">Belum ada komentar.</div>`}
+              </div>
+              <form class="comment-form" onsubmit="addComment(event, '${p.id}')">
+                <input type="text" placeholder="Tulis komentar..." required />
+                <button type="submit" class="btn-soft btn-fx">Kirim</button>
+              </form>
+            </div>
+          </article>
         `;
       }).join("");
-
-      const checkBtn = document.getElementById("checkin-btn");
-      if (alreadyClaimedToday) {
-        checkBtn.disabled = true;
-        checkBtn.textContent = `SUDAH KLAIM HARI KE-${state.checkInDay}`;
-      } else if ((state.checkInDay || 0) >= 7) {
-        checkBtn.disabled = false;
-        checkBtn.textContent = "RESET SIKLUS & KLAIM (+2 LIMIT)";
-      } else {
-        checkBtn.disabled = false;
-        checkBtn.textContent = `KLAIM HARI KE-${nextDay} (+2 LIMIT)`;
-      }
-
-      const spinBtn = document.getElementById("spin-btn");
-      spinBtn.disabled = isSpinning || (state.spinLimit ?? 0) <= 0;
-      if ((state.spinLimit ?? 0) <= 0 && !isSpinning) {
-        spinBtn.textContent = "LIMIT SPIN HABIS";
-      } else if (!isSpinning) {
-        spinBtn.textContent = `⚡ SPIN ROULETTE (${state.spinLimit})`;
-      }
     }
 
-    async function handleRedeem() {
-      const input = document.getElementById("redeem-input");
-      const statusEl = document.getElementById("redeem-status");
-      const boxRed = document.getElementById("redeem-box");
-      const code = input.value.trim().toUpperCase();
+    async function toggleLike(postId) {
+      const post = dbCache.posts.find((p) => p.id === postId);
+      if (!post) return;
 
-      if (!code) {
-        statusEl.textContent = "Isi kode redeem dulu";
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-        return;
-      }
-
-      boxRed.classList.remove("redeem-fx");
-      void boxRed.offsetWidth;
-      boxRed.classList.add("redeem-fx");
-
-      if (!BOT_API_URL) {
-        statusEl.textContent = "Fitur masih dalam pengembangan";
-        showDevPopup("Kode Redeem", "Fitur masih dalam pengembangan");
-        return;
-      }
-
-      const meta = getUserMeta();
-      try {
-        const res = await fetch(`${BOT_API_URL}/api/redeem`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            id: meta.id,
-            name: meta.name,
-            username: meta.username,
-            code
-          })
-        });
-        const data = await res.json();
-        if (data && data.status) {
-          if (data.user) {
-            state = { ...state, ...data.user };
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-          }
-          refreshUI();
-          statusEl.textContent = `Berhasil klaim ${code}!`;
-          appendHistory("Redeem Kode", `Kode ${code} berhasil diklaim`);
-          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-        } else {
-          statusEl.textContent = data?.message || "Kode tidak valid";
-          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+      const idx = post.likes.indexOf(me.id);
+      if (idx === -1) {
+        post.likes.push(me.id);
+        if (post.userId !== me.id) {
+          dbCache.notifications.unshift({
+            id: "notif_" + Date.now(),
+            toUserId: post.userId,
+            type: "like",
+            title: "Like Baru 💗",
+            message: `@${me.username} menyukai postingan kamu.`,
+            read: false,
+            createdAt: Date.now()
+          });
         }
-      } catch {
-        statusEl.textContent = "Gagal terhubung ke bot";
+        kmToast("Kamu menyukai postingan", "💗");
+      } else {
+        post.likes.splice(idx, 1);
       }
+
+      await saveDB(dbCache);
+      renderFeed();
     }
 
-    function claimCheckIn() {
-      const todayKey = getTodayKey();
-      if (state.lastCheckInDate === todayKey) return;
+    async function addComment(e, postId) {
+      e.preventDefault();
+      const input = e.target.querySelector("input");
+      const text = input.value.trim();
+      if (!text) return;
 
-      if ((state.checkInDay || 0) >= 7) {
-        state.checkInDay = 0;
-      }
+      const post = dbCache.posts.find((p) => p.id === postId);
+      if (!post) return;
 
-      state.checkInDay = Number(state.checkInDay || 0) + 1;
-      state.lastCheckInDate = todayKey;
-      state.polaLimit = Number(state.polaLimit || 0) + 2;
-      saveState();
-      refreshUI();
-      appendHistory("Check-In Harian", `Hari ke-${state.checkInDay} (+2 Limit Pola)`);
-
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-      document.getElementById("spin-result").textContent =
-        `Check-In Hari ke-${state.checkInDay} berhasil! +2 Limit Pola (Total: ${state.polaLimit})`;
-    }
-
-    const prizes = [
-      { label: "1.000 Rp", amount: 1000, isZonk: false, weight: 14, color: "#5b21b6" },
-      { label: "Zonk",     amount: 0,    isZonk: true,  weight: 22, color: "#1e162b" },
-      { label: "200 Rp",   amount: 200,  isZonk: false, weight: 18, color: "#6d28d9" },
-      { label: "500 Rp",   amount: 500,  isZonk: false, weight: 16, color: "#281c3a" },
-      { label: "Zonk",     amount: 0,    isZonk: true,  weight: 22, color: "#1a1326" },
-      { label: "3.000 Rp", amount: 3000, isZonk: false, weight: 5,  color: "#7e22ce" },
-      { label: "Zonk",     amount: 0,    isZonk: true,  weight: 22, color: "#221833" },
-      { label: "15.000 Rp",amount: 15000,isZonk: false, weight: 1,  color: "#be185d" },
-      { label: "Zonk",     amount: 0,    isZonk: true,  weight: 22, color: "#171122" }
-    ];
-
-    const segCount = prizes.length;
-    const segAngle = 360 / segCount;
-
-    function buildRouletteSVG() {
-      const svg = document.getElementById("roulette-wheel");
-      const cx = 120;
-      const cy = 120;
-      const r = 116;
-
-      function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
-        const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
-        return {
-          x: centerX + radius * Math.cos(angleInRadians),
-          y: centerY + radius * Math.sin(angleInRadians)
-        };
-      }
-
-      function describeWedge(x, y, radius, startAngle, endAngle) {
-        const start = polarToCartesian(x, y, radius, endAngle);
-        const end = polarToCartesian(x, y, radius, startAngle);
-        const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
-        return [
-          "M", x, y,
-          "L", start.x, start.y,
-          "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y,
-          "Z"
-        ].join(" ");
-      }
-
-      const parts = [];
-      prizes.forEach((p, i) => {
-        const startA = i * segAngle;
-        const endA = startA + segAngle;
-        const midA = startA + segAngle / 2;
-        const textPos = polarToCartesian(cx, cy, r * 0.66, midA);
-
-        parts.push(`<path d="${describeWedge(cx, cy, r, startA, endA)}" fill="${p.color}" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />`);
-        parts.push(
-          `<text x="${textPos.x.toFixed(1)}" y="${textPos.y.toFixed(1)}" fill="#ffffff" font-size="9.5" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${midA}, ${textPos.x.toFixed(1)}, ${textPos.y.toFixed(1)})">${p.label}</text>`
-        );
+      post.comments = post.comments || [];
+      post.comments.push({
+        id: "c_" + Date.now(),
+        userId: me.id,
+        username: me.username,
+        avatar: me.avatar || CONFIG.DEFAULT_AVATAR,
+        text,
+        createdAt: Date.now()
       });
 
-      parts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" />`);
-      svg.innerHTML = parts.join("");
-    }
-
-    function pickWeightedIndex() {
-      const totalWeight = prizes.reduce((acc, item) => acc + item.weight, 0);
-      let rand = Math.random() * totalWeight;
-      for (let i = 0; i < prizes.length; i++) {
-        rand -= prizes[i].weight;
-        if (rand <= 0) return i;
-      }
-      return 1;
-    }
-
-    function spinRoulette() {
-      if (isSpinning) return;
-      if ((state.spinLimit ?? 0) <= 0) {
-        showDevPopup("Limit Spin Habis", "Limit spin kamu sudah habis. Limit spin terpisah dari limit pola.");
-        return;
+      if (post.userId !== me.id) {
+        dbCache.notifications.unshift({
+          id: "notif_" + Date.now(),
+          toUserId: post.userId,
+          type: "comment",
+          title: "Komentar Baru 💬",
+          message: `@${me.username} berkomentar: "${text}"`,
+          read: false,
+          createdAt: Date.now()
+        });
       }
 
-      isSpinning = true;
-      state.spinLimit = Number(state.spinLimit) - 1;
-      saveState();
-
-      const spinBtn = document.getElementById("spin-btn");
-      const banner = document.getElementById("spin-result");
-      const wheel = document.getElementById("roulette-wheel");
-
-      spinBtn.disabled = true;
-      spinBtn.textContent = "SEDANG BERPUTAR...";
-      banner.textContent = "Roda roulette sedang berputar...";
-      document.getElementById("spin-limit-display").textContent = state.spinLimit;
-      document.getElementById("spin-badge-count").textContent = state.spinLimit;
-
-      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
-
-      const targetIndex = pickWeightedIndex();
-      const prize = prizes[targetIndex];
-      const centerAngle = (targetIndex + 0.5) * segAngle;
-      const desiredMod = (360 - centerAngle + 360) % 360;
-      const currentMod = ((currentWheelRotation % 360) + 360) % 360;
-      const deltaToTarget = (desiredMod - currentMod + 360) % 360;
-
-      currentWheelRotation += 6 * 360 + deltaToTarget;
-      wheel.style.transform = `rotate(${currentWheelRotation}deg)`;
-
-      setTimeout(() => {
-        if (!prize.isZonk && prize.amount > 0) {
-          state.saldo = Number(state.saldo || 0) + prize.amount;
-          saveState();
-          banner.textContent = `🎉 Selamat! Kamu dapat ${prize.label}`;
-          appendHistory("Roulette Spin", `Menang ${prize.label}`);
-          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-        } else {
-          banner.textContent = "💨 Zonk! Coba putar lagi di kesempatan berikutnya";
-          appendHistory("Roulette Spin", "Zonk");
-          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
-        }
-
-        isSpinning = false;
-        refreshUI();
-      }, 4250);
+      input.value = "";
+      await saveDB(dbCache);
+      renderFeed();
+      kmToast("Komentar terkirim", "💬");
     }
 
-    function toggleMenu(e) {
-      e.stopPropagation();
-      vibrate();
-      document.getElementById("more-menu").classList.toggle("show");
-    }
-
-    document.addEventListener("click", () => {
-      const menu = document.getElementById("more-menu");
-      if (menu) menu.classList.remove("show");
-    });
-
-    function showDevPopup(featureName = "Fitur masih dalam pengembangan", customDesc = "Fitur masih dalam pengembangan") {
-      const menu = document.getElementById("more-menu");
-      if (menu) menu.classList.remove("show");
-      document.getElementById("dev-feature-title").textContent = featureName;
-      document.getElementById("dev-feature-desc").textContent = customDesc;
-      document.getElementById("dev-modal").classList.add("show");
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
-    }
-
-    function closeDevPopup(event) {
-      if (event && event.target && event.target.id !== "dev-modal") return;
-      document.getElementById("dev-modal").classList.remove("show");
-    }
-
-    function vibrate() {
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred("light");
-      }
-    }
-
-    buildRouletteSVG();
-    refreshUI();
-    pullUserFromBot();
+    initHome();
   </script>
 </body>
 </html>
