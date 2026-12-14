@@ -38,6 +38,15 @@ if (window.Telegram && window.Telegram.WebApp) {
   window.Telegram.WebApp.expand();
 }
 
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 document.addEventListener("click", (e) => {
   const target = e.target.closest(".btn-fx");
   if (!target) return;
@@ -54,6 +63,31 @@ document.addEventListener("click", (e) => {
   target.appendChild(circle);
 });
 
+// Buka foto lebih jelas (Lightbox)
+function openPhotoViewer(src, caption = "") {
+  let lb = document.getElementById("kmLightbox");
+  if (!lb) {
+    lb = document.createElement("div");
+    lb.id = "kmLightbox";
+    lb.className = "km-lightbox";
+    lb.innerHTML = `
+      <div class="km-lightbox-bar">
+        <span id="kmLbCaption" style="font-size:0.84rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+        <button class="btn-soft btn-fx" id="kmLbClose" style="padding:6px 12px;">✕ Tutup</button>
+      </div>
+      <img id="kmLbImg" src="" alt="Preview Penuh" />
+    `;
+    document.body.appendChild(lb);
+    lb.querySelector("#kmLbClose").onclick = () => lb.classList.remove("open");
+    lb.onclick = (ev) => {
+      if (ev.target === lb) lb.classList.remove("open");
+    };
+  }
+  lb.querySelector("#kmLbImg").src = src;
+  lb.querySelector("#kmLbCaption").textContent = caption || "Foto KucingMew";
+  lb.classList.add("open");
+}
+
 function kmAlert(title, message, icon = "🐾") {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
@@ -61,8 +95,8 @@ function kmAlert(title, message, icon = "🐾") {
     overlay.innerHTML = `
       <div class="km-modal">
         <div class="km-modal-icon">${icon}</div>
-        <h3>${title}</h3>
-        <p>${message}</p>
+        <h3>${escapeHtml(title)}</h3>
+        <p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>
         <button class="btn-pink btn-fx" id="kmOkBtn">Mengerti</button>
       </div>
     `;
@@ -81,11 +115,11 @@ function kmConfirm(title, message, confirmText = "Ya, Lanjut", icon = "💗") {
     overlay.innerHTML = `
       <div class="km-modal">
         <div class="km-modal-icon">${icon}</div>
-        <h3>${title}</h3>
-        <p>${message}</p>
+        <h3>${escapeHtml(title)}</h3>
+        <p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>
         <div class="km-modal-actions">
           <button class="btn-soft btn-fx" style="flex:1" id="kmCancelBtn">Batal</button>
-          <button class="btn-pink btn-fx" style="flex:1" id="kmYesBtn">${confirmText}</button>
+          <button class="btn-pink btn-fx" style="flex:1" id="kmYesBtn">${escapeHtml(confirmText)}</button>
         </div>
       </div>
     `;
@@ -100,7 +134,7 @@ function kmToast(msg, icon = "🌸") {
   if (existing) existing.remove();
   const el = document.createElement("div");
   el.className = "km-toast";
-  el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  el.innerHTML = `<span>${icon}</span><span>${escapeHtml(msg)}</span>`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2600);
 }
@@ -156,7 +190,7 @@ async function showRealtimeLoading(label = "Menghubungkan ke server KucingMew...
       </svg>
     </div>
     <h3 style="color:var(--pink-600);font-size:1.1rem;">KucingMew Sync</h3>
-    <p id="rtStatus" style="font-size:0.84rem;color:var(--muted);margin-top:4px;">${label}</p>
+    <p id="rtStatus" style="font-size:0.84rem;color:var(--muted);margin-top:4px;">${escapeHtml(label)}</p>
     <div class="rt-bar-wrap"><div class="rt-bar-fill" id="rtFill"></div></div>
     <span id="rtPing" style="font-size:0.75rem;font-weight:700;color:var(--pink-600);">Mengukur ping jaringan...</span>
   `;
@@ -204,7 +238,7 @@ function requireAuth() {
 }
 
 function formatHashtags(text) {
-  const escaped = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const escaped = escapeHtml(text);
   return escaped.replace(/(#[a-zA-Z0-9_]+)/g, '<span class="hashtag">$1</span>');
 }
 
@@ -216,7 +250,10 @@ function timeAgo(ts) {
   return `${Math.floor(diff / 86400)} hari lalu`;
 }
 
-function renderChrome(activeTab, unreadNotifCount = 0) {
+// Header & Drawer dengan ikon SVG bertema pink (tanpa emoji kasar)
+function renderChrome(activeTab, unreadNotifCount = 0, options = {}) {
+  if (options.hideChrome) return;
+
   const headerHTML = `
     <header class="topbar">
       <div class="topbar-left">
@@ -260,11 +297,41 @@ function renderChrome(activeTab, unreadNotifCount = 0) {
             <div style="font-size:0.75rem;color:var(--muted);">Komunitas Sosial Pink</div>
           </div>
         </div>
-        <a href="index.html" class="drawer-item btn-fx">🏠 Beranda Publik</a>
-        <a href="profile.html" class="drawer-item btn-fx">➕ Buat Postingan Baru</a>
-        <a href="inbox.html" class="drawer-item btn-fx">📬 Kotak Masuk & Peringatan</a>
-        <a href="chat-global.html" class="drawer-item btn-fx">🌍 Chat Global</a>
-        <button class="drawer-item btn-fx" style="width:100%;background:none;text-align:left;" id="menuRulesBtn">📜 Aturan KucingMew</button>
+
+        <a href="index.html" class="drawer-item btn-fx">
+          <span class="drawer-ico">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5Z"/></svg>
+          </span>
+          <span>Beranda Publik</span>
+        </a>
+
+        <a href="profile.html" class="drawer-item btn-fx">
+          <span class="drawer-ico">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          </span>
+          <span>Buat Postingan Baru</span>
+        </a>
+
+        <a href="inbox.html" class="drawer-item btn-fx">
+          <span class="drawer-ico">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </span>
+          <span>Kotak Masuk & Peringatan</span>
+        </a>
+
+        <a href="chat-global.html" class="drawer-item btn-fx">
+          <span class="drawer-ico">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          </span>
+          <span>Chat Global</span>
+        </a>
+
+        <button class="drawer-item btn-fx" style="width:100%;background:none;text-align:left;" id="menuRulesBtn">
+          <span class="drawer-ico">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 21s-7-4.35-9.33-8.22C.82 9.8 2.4 5.5 6.5 5.5c2.2 0 3.7 1.2 5.5 3.1 1.8-1.9 3.3-3.1 5.5-3.1 4.1 0 5.68 4.3 3.83 7.28C19 16.65 12 21 12 21Z"/></svg>
+          </span>
+          <span>Aturan KucingMew</span>
+        </button>
       </div>
       <button class="btn-soft btn-fx" id="drawerLogoutBtn" style="width:100%;">Keluar Akun</button>
     </aside>
@@ -307,10 +374,10 @@ function renderChrome(activeTab, unreadNotifCount = 0) {
   document.getElementById("menuRulesBtn").onclick = () => {
     backdrop.classList.remove("open");
     panel.classList.remove("open");
-    kmAlert("Aturan KucingMew", "1. Hormati sesama member.\n2. Dilarang spam atau konten berbahaya.\n3. Pelanggaran akan dikirimkan peringatan ke Kotak Masuk.", "📜");
+    kmAlert("Aturan KucingMew", "1. Hormati sesama member.\n2. Dilarang spam atau konten berbahaya.\n3. Pelanggaran akan dikirimkan peringatan ke Kotak Masuk.", "🐾");
   };
   document.getElementById("drawerLogoutBtn").onclick = async () => {
-    const ok = await kmConfirm("Keluar Akun?", "Kamu yakin ingin keluar dari KucingMew?", "Keluar", "👋");
+    const ok = await kmConfirm("Keluar Akun?", "Kamu yakin ingin keluar dari KucingMew?", "Keluar", "💗");
     if (ok) {
       localStorage.removeItem(SESSION_KEY);
       window.location.href = "login.html";
