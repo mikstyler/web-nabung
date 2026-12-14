@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — KucingMew</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { padding-bottom: 24px; display: flex; align-items: center; justify-content: center; }
+    .auth-box {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: var(--shadow);
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="auth-box">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div class="brand-logo" style="width:52px;height:52px;border-radius:18px;margin:0 auto 10px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+          <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
+        </svg>
+      </div>
+      <h1 class="brand-name" style="font-size:1.5rem;">KucingMew</h1>
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:4px;">Masuk ke akunmu untuk mulai bersosialisasi</p>
+    </div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="username" class="input" placeholder="contoh: kucinglucu" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" class="input" placeholder="Masukkan password" required />
+      </div>
+      <button type="submit" class="btn-pink btn-fx">Masuk ke KucingMew</button>
+    </form>
+
+    <div id="tgAutoBox" style="display:none;margin-top:12px;">
+      <button type="button" class="btn-soft btn-fx" id="tgLoginBtn" style="width:100%;">
+        ✨ Masuk Otomatis via Telegram WebApp
+      </button>
+    </div>
+
+    <p style="text-align:center;font-size:0.84rem;color:var(--muted);margin-top:18px;">
+      Belum punya akun? <a href="daftar.html" style="color:var(--pink-600);font-weight:700;text-decoration:none;">Daftar di sini</a>
+    </p>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    if (tgUser) {
+      document.getElementById("tgAutoBox").style.display = "block";
+      document.getElementById("tgLoginBtn").onclick = async () => {
+        const db = await getDB();
+        const tgId = "tg_" + tgUser.id;
+        let user = db.users.find((u) => u.id === tgId);
+        if (!user) {
+          user = {
+            id: tgId,
+            name: tgUser.first_name || "Member Telegram",
+            username: (tgUser.username || "tg_" + tgUser.id).toLowerCase(),
+            password: "",
+            bio: "Member dari Telegram Bot 🐱",
+            avatar: tgUser.photo_url || CONFIG.DEFAULT_AVATAR,
+            createdAt: Date.now()
+          };
+          db.users.push(user);
+          await saveDB(db);
+        }
+        localStorage.setItem(SESSION_KEY, user.id);
+        await showRealtimeLoading("Menyelaraskan akun Telegram...", "index.html");
+      };
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const uname = document.getElementById("username").value.trim().toLowerCase().replace(/^@/, "");
+      const pass = document.getElementById("password").value;
+
+      const db = await getDB();
+      const found = db.users.find((u) => u.username === uname && u.password === pass);
+      if (!found) {
+        await kmAlert("Gagal Masuk", "Username atau password tidak ditemukan di database.", "😿");
+        return;
+      }
+
+      localStorage.setItem(SESSION_KEY, found.id);
+      await showRealtimeLoading("Memuat data & mengecek koneksi jaringan...", "index.html");
+    });
+  </script>
+</body>
+</html>
