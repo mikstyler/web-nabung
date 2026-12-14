@@ -57,25 +57,28 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 245, 248, 0.9);
+  background: rgba(255, 245, 248, 0.92);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
-  padding: 12px 16px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .icon-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 13px;
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--pink-600);
@@ -83,6 +86,7 @@ body {
   place-items: center;
   box-shadow: 0 4px 12px rgba(255, 77, 133, 0.08);
   position: relative;
+  text-decoration: none;
 }
 
 .brand {
@@ -90,10 +94,12 @@ body {
   align-items: center;
   gap: 8px;
   text-decoration: none;
+  white-space: nowrap;
 }
 .brand-logo {
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
   border-radius: 12px;
   background: linear-gradient(135deg, var(--pink-400), var(--pink-600));
   display: grid;
@@ -102,7 +108,7 @@ body {
 }
 .brand-name {
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   background: linear-gradient(135deg, var(--pink-600), var(--pink-400));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -146,7 +152,7 @@ body {
   top: 0;
   left: 0;
   bottom: 0;
-  width: 275px;
+  width: 278px;
   background: var(--card);
   border-right: 1px solid var(--border);
   z-index: 95;
@@ -169,13 +175,23 @@ body {
   color: var(--text);
   text-decoration: none;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   margin-bottom: 6px;
   border: 1px solid transparent;
 }
 .drawer-item:hover {
   background: var(--bg-soft);
   border-color: var(--border);
+}
+.drawer-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--pink-100);
+  color: var(--pink-600);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .bottom-nav {
@@ -184,7 +200,7 @@ body {
   left: 0;
   right: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(16px);
   border-top: 1px solid var(--border);
   display: grid;
@@ -224,7 +240,7 @@ body {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 16px;
+  padding: 15px;
   box-shadow: var(--shadow);
   margin-bottom: 14px;
 }
@@ -249,15 +265,16 @@ body {
 
 .btn-pink {
   width: 100%;
-  padding: 13px 18px;
+  padding: 12px 16px;
   border-radius: 14px;
   border: none;
   background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
   color: #fff;
   font-family: inherit;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   box-shadow: 0 8px 20px rgba(255, 77, 133, 0.3);
+  white-space: nowrap;
 }
 .btn-soft {
   padding: 10px 14px;
@@ -267,7 +284,43 @@ body {
   color: var(--pink-600);
   font-family: inherit;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+/* Lightbox Gambar Publik */
+.km-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  background: rgba(24, 9, 15, 0.92);
+  backdrop-filter: blur(8px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+}
+.km-lightbox.open {
+  display: flex;
+}
+.km-lightbox img {
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 16px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+}
+.km-lightbox-bar {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: #fff;
 }
 
 .km-modal-overlay {
