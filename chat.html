@@ -16,60 +16,132 @@
       background: var(--bg);
       margin-bottom: 8px;
     }
-    .user-tile.selected {
-      background: var(--pink-100);
-      border-color: var(--pink-500);
+
+    /* Mode Room Chat Layar Penuh */
+    body.room-fullscreen {
+      padding-bottom: 0;
+      overflow: hidden;
     }
-    .pm-box {
+    .wa-room {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #fff3f7;
+      display: none;
+      flex-direction: column;
+    }
+    .wa-room.open {
+      display: flex;
+    }
+    .wa-header {
+      background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
+      color: #fff;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(224, 53, 108, 0.25);
+    }
+    .wa-back-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .wa-peer-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .wa-peer-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      background: var(--pink-100);
+      flex-shrink: 0;
+    }
+    .wa-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 340px;
-      overflow-y: auto;
-      padding: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 12px;
+      background-image: radial-gradient(rgba(255, 77, 133, 0.11) 1px, transparent 1px);
+      background-size: 18px 18px;
     }
     .pm-bubble {
-      max-width: 80%;
-      padding: 9px 13px;
+      max-width: 78%;
+      padding: 10px 13px;
       border-radius: 16px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
+      line-height: 1.42;
+      box-shadow: 0 3px 10px rgba(54, 24, 36, 0.06);
+      word-break: break-word;
     }
     .pm-bubble.other {
       align-self: flex-start;
       background: #fff;
       border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
     }
     .pm-bubble.mine {
       align-self: flex-end;
       background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
       color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .wa-footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 8px;
     }
   </style>
 </head>
 <body>
-  <main class="container">
+  <main class="container" id="contactListView">
     <section class="card">
-      <div style="font-weight:800;font-size:1rem;margin-bottom:4px;">💌 Chat Privat</div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">Pilih member untuk mulai mengobrol langsung:</div>
+      <div style="font-weight:800;font-size:1rem;margin-bottom:4px;">Chat Privat</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">Ketuk member untuk masuk ke ruang chat layar penuh:</div>
       <div id="userList"></div>
     </section>
-
-    <section class="card" id="dmCard" style="display:none;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div id="dmTitle" style="font-weight:800;color:var(--pink-600);">Chat</div>
-        <button class="btn-soft btn-fx" onclick="loadDM()">↻</button>
-      </div>
-      <div class="pm-box" id="pmMessages"></div>
-      <form id="dmForm" style="display:flex;gap:8px;">
-        <input type="text" id="dmInput" class="input" placeholder="Tulis pesan pribadi..." required />
-        <button type="submit" class="btn-pink btn-fx" style="width:auto;padding:0 16px;">Kirim</button>
-      </form>
-    </section>
   </main>
+
+  <!-- Room Chat Privat Fullscreen -->
+  <section class="wa-room" id="waRoom">
+    <header class="wa-header">
+      <button type="button" class="wa-back-btn btn-fx" id="backToHomeBtn">← Home</button>
+      <div class="wa-peer-info" id="peerProfileTrigger">
+        <img id="waPeerAvatar" src="" alt="Avatar" class="wa-peer-avatar" />
+        <div style="min-width:0;">
+          <div id="waPeerName" style="font-weight:800;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</div>
+          <div id="waPeerHandle" style="font-size:0.72rem;opacity:0.9;">ketuk untuk lihat profil</div>
+        </div>
+      </div>
+      <button type="button" class="wa-back-btn btn-fx" onclick="loadDM()" aria-label="Segarkan">↻</button>
+    </header>
+
+    <div class="wa-body" id="pmMessages"></div>
+
+    <form class="wa-footer" id="dmForm">
+      <input type="text" id="dmInput" class="input" placeholder="Ketik pesan..." required />
+      <button type="submit" class="btn-pink btn-fx" style="width:auto;padding:0 18px;">Kirim</button>
+    </form>
+  </section>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
@@ -92,6 +164,12 @@
       const unread = dbCache.notifications.filter((n) => n.toUserId === uid && !n.read).length;
       renderChrome("chat", unread);
       renderUsers();
+
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get("with");
+      if (targetId) {
+        openFullChatRoom(targetId);
+      }
     }
 
     function renderUsers() {
@@ -102,29 +180,39 @@
         return;
       }
 
-      listEl.innerHTML = others.map((u) => {
-        const active = targetUser && targetUser.id === u.id;
-        return `
-          <div class="user-tile btn-fx ${active ? "selected" : ""}" onclick="selectUser('${u.id}')">
-            <img src="${u.avatar || CONFIG.DEFAULT_AVATAR}" alt="${u.username}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--pink-200);" />
-            <div style="flex:1;">
-              <div style="font-weight:700;font-size:0.9rem;">${u.name}</div>
-              <div style="font-size:0.76rem;color:var(--muted);">@${u.username}</div>
-            </div>
-            <span class="btn-soft">Chat</span>
+      listEl.innerHTML = others.map((u) => `
+        <div class="user-tile btn-fx" onclick="openFullChatRoom('${escapeHtml(u.id)}')">
+          <img src="${escapeHtml(u.avatar || CONFIG.DEFAULT_AVATAR)}" alt="${escapeHtml(u.username)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--pink-200);" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:0.9rem;">${escapeHtml(u.name)}</div>
+            <div style="font-size:0.76rem;color:var(--muted);">@${escapeHtml(u.username)}</div>
           </div>
-        `;
-      }).join("");
+          <span class="btn-soft">Buka Chat</span>
+        </div>
+      `).join("");
     }
 
-    async function selectUser(userId) {
+    async function openFullChatRoom(userId) {
       targetUser = dbCache.users.find((u) => u.id === userId);
       if (!targetUser) return;
-      renderUsers();
-      document.getElementById("dmCard").style.display = "block";
-      document.getElementById("dmTitle").textContent = `Chat dengan ${targetUser.name} (@${targetUser.username})`;
+
+      document.body.classList.add("room-fullscreen");
+      const room = document.getElementById("waRoom");
+      room.classList.add("open");
+
+      document.getElementById("waPeerAvatar").src = targetUser.avatar || CONFIG.DEFAULT_AVATAR;
+      document.getElementById("waPeerName").textContent = targetUser.name;
+      document.getElementById("waPeerHandle").textContent = `@${targetUser.username} • ketuk lihat profil`;
+      document.getElementById("peerProfileTrigger").onclick = () => {
+        window.location.href = `user.html?id=${encodeURIComponent(targetUser.id)}`;
+      };
+
       await loadDM();
     }
+
+    document.getElementById("backToHomeBtn").onclick = () => {
+      window.location.href = "index.html";
+    };
 
     async function loadDM() {
       if (!targetUser) return;
@@ -135,7 +223,7 @@
       );
 
       if (!msgs.length) {
-        box.innerHTML = `<div style="text-align:center;font-size:0.8rem;color:var(--muted);padding:20px 0;">Belum ada pesan. Sapa duluan yuk! 🐾</div>`;
+        box.innerHTML = `<div style="text-align:center;font-size:0.82rem;color:var(--muted);margin:auto 0;">Belum ada pesan dengan ${escapeHtml(targetUser.name)}. Sapa duluan yuk!</div>`;
         return;
       }
 
@@ -143,7 +231,7 @@
         const mine = m.fromId === me.id;
         return `
           <div class="pm-bubble ${mine ? "mine" : "other"}">
-            <div>${m.text.replace(/</g, "&lt;")}</div>
+            <div>${escapeHtml(m.text)}</div>
             <div style="font-size:0.66rem;opacity:0.75;margin-top:4px;text-align:${mine ? "right" : "left"};">${timeAgo(m.createdAt)}</div>
           </div>
         `;
@@ -171,7 +259,7 @@
         id: "notif_" + Date.now(),
         toUserId: targetUser.id,
         type: "dm",
-        title: "Pesan Privat Baru 💌",
+        title: "Pesan Privat Baru",
         message: `@${me.username}: "${text}"`,
         read: false,
         createdAt: Date.now()
