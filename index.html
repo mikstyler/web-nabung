@@ -20,6 +20,13 @@
       gap: 10px;
       padding: 12px 14px;
     }
+    .post-author-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
     .post-avatar {
       width: 40px;
       height: 40px;
@@ -27,13 +34,35 @@
       object-fit: cover;
       border: 2px solid var(--pink-200);
       background: var(--pink-100);
+      flex-shrink: 0;
+    }
+    /* Bingkai foto tidak kepotong */
+    .post-media-wrap {
+      width: 100%;
+      background: #220d15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      position: relative;
     }
     .post-img {
       width: 100%;
-      max-height: 420px;
-      object-fit: cover;
+      max-height: 440px;
+      object-fit: contain;
       display: block;
-      background: var(--bg-soft);
+    }
+    .zoom-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(54, 24, 36, 0.72);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      pointer-events: none;
     }
     .post-body { padding: 12px 14px 14px; }
     .post-actions {
@@ -93,16 +122,21 @@
       outline: none;
     }
     .comment-form input:focus { border-color: var(--pink-500); }
+    .user-sheet-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
   <main class="container">
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-      <div>
-        <div style="font-weight:800;font-size:1rem;">Beranda KucingMew 🐾</div>
-        <div style="font-size:0.8rem;color:var(--muted);">Lihat foto seru member. Mau upload foto? Buka tab <b>Profile</b>.</div>
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="min-width:0;">
+        <div style="font-weight:800;font-size:1rem;">Beranda KucingMew</div>
+        <div style="font-size:0.78rem;color:var(--muted);">Ketuk foto untuk memperbesar • Upload foto di <b>Profile</b></div>
       </div>
-      <a href="profile.html" class="btn-soft btn-fx" style="text-decoration:none;white-space:nowrap;">+ Post Foto</a>
+      <a href="profile.html" class="btn-soft btn-fx" style="text-decoration:none;">+ Post Foto</a>
     </div>
     <div id="feedList"></div>
   </main>
@@ -130,6 +164,41 @@
       renderFeed();
     }
 
+    function openUserActionModal(targetUserId, fallbackName, fallbackUsername) {
+      if (targetUserId === me.id) {
+        window.location.href = "profile.html";
+        return;
+      }
+      const target = dbCache.users.find((u) => u.id === targetUserId);
+      const displayName = (target && target.name) || fallbackName || "Member";
+      const displayHandle = (target && target.username) || fallbackUsername || "member";
+
+      const overlay = document.createElement("div");
+      overlay.className = "km-modal-overlay";
+      overlay.innerHTML = `
+        <div class="km-modal">
+          <img src="${(target && target.avatar) || CONFIG.DEFAULT_AVATAR}" alt="${escapeHtml(displayName)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2.5px solid var(--pink-400);margin:0 auto 10px;display:block;" />
+          <h3>${escapeHtml(displayName)}</h3>
+          <p>@${escapeHtml(displayHandle)}</p>
+          <div class="user-sheet-btns">
+            <button class="btn-soft btn-fx" id="goVisitProfile">Kunjungi Profile</button>
+            <button class="btn-pink btn-fx" id="goDirectChat">Chat</button>
+          </div>
+          <button class="btn-soft btn-fx" id="closeUserSheet" style="width:100%;margin-top:10px;background:#fff;">Tutup</button>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      overlay.querySelector("#closeUserSheet").onclick = () => overlay.remove();
+      overlay.querySelector("#goVisitProfile").onclick = () => {
+        overlay.remove();
+        window.location.href = `user.html?id=${encodeURIComponent(targetUserId)}`;
+      };
+      overlay.querySelector("#goDirectChat").onclick = () => {
+        overlay.remove();
+        window.location.href = `chat.html?with=${encodeURIComponent(targetUserId)}`;
+      };
+    }
+
     function renderFeed() {
       const feed = document.getElementById("feedList");
       if (!dbCache.posts.length) {
@@ -140,37 +209,47 @@
       const sorted = [...dbCache.posts].sort((a, b) => b.createdAt - a.createdAt);
       feed.innerHTML = sorted.map((p) => {
         const isLiked = p.likes.includes(me.id);
+        const authorUser = dbCache.users.find((u) => u.id === p.userId);
+        const avatar = (authorUser && authorUser.avatar) || p.avatar || CONFIG.DEFAULT_AVATAR;
+        const authorName = (authorUser && authorUser.name) || p.name || p.username;
+        const authorHandle = (authorUser && authorUser.username) || p.username;
+
         const commentsHTML = (p.comments || []).map((c) => `
           <div class="comment-item">
-            <b>@${c.username}</b>: ${c.text.replace(/</g, "&lt;")}
+            <b>@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}
           </div>
         `).join("");
 
         return `
-          <article class="post-card" data-post-id="${p.id}">
+          <article class="post-card" data-post-id="${escapeHtml(p.id)}">
             <div class="post-head">
-              <img src="${p.avatar || CONFIG.DEFAULT_AVATAR}" alt="${p.username}" class="post-avatar" />
-              <div style="flex:1;">
-                <div style="font-weight:700;font-size:0.9rem;">${p.name}</div>
-                <div style="font-size:0.74rem;color:var(--muted);">@${p.username} • ${timeAgo(p.createdAt)}</div>
+              <div class="post-author-trigger" onclick="openUserActionModal('${escapeHtml(p.userId)}', '${escapeHtml(authorName)}', '${escapeHtml(authorHandle)}')">
+                <img src="${escapeHtml(avatar)}" alt="${escapeHtml(authorHandle)}" class="post-avatar" />
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;font-size:0.9rem;">${escapeHtml(authorName)}</div>
+                  <div style="font-size:0.74rem;color:var(--muted);">@${escapeHtml(authorHandle)} • ${timeAgo(p.createdAt)}</div>
+                </div>
               </div>
             </div>
-            <img src="${p.image}" alt="Postingan ${p.username}" class="post-img" loading="lazy" />
+            <div class="post-media-wrap" onclick='openPhotoViewer(${JSON.stringify(p.image)}, ${JSON.stringify("@" + authorHandle + ": " + (p.caption || ""))})'>
+              <img src="${escapeHtml(p.image)}" alt="Postingan ${escapeHtml(authorHandle)}" class="post-img" loading="lazy" />
+              <span class="zoom-hint">Lihat Penuh</span>
+            </div>
             <div class="post-body">
               <div class="post-actions">
-                <button class="act-pill btn-fx ${isLiked ? "liked" : ""}" onclick="toggleLike('${p.id}')">
+                <button class="act-pill btn-fx ${isLiked ? "liked" : ""}" onclick="toggleLike('${escapeHtml(p.id)}')">
                   <span>${isLiked ? "💗" : "🤍"}</span>
                   <span>${p.likes.length}</span>
                 </button>
                 <span class="act-pill">💬 ${(p.comments || []).length}</span>
               </div>
               <div class="post-caption">
-                <b>@${p.username}</b> ${formatHashtags(p.caption || "")}
+                <b>@${escapeHtml(authorHandle)}</b> ${formatHashtags(p.caption || "")}
               </div>
-              <div class="comment-list" id="comments-${p.id}">
+              <div class="comment-list" id="comments-${escapeHtml(p.id)}">
                 ${commentsHTML || `<div style="font-size:0.78rem;color:var(--muted);">Belum ada komentar.</div>`}
               </div>
-              <form class="comment-form" onsubmit="addComment(event, '${p.id}')">
+              <form class="comment-form" onsubmit="addComment(event, '${escapeHtml(p.id)}')">
                 <input type="text" placeholder="Tulis komentar..." required />
                 <button type="submit" class="btn-soft btn-fx">Kirim</button>
               </form>
@@ -192,7 +271,7 @@
             id: "notif_" + Date.now(),
             toUserId: post.userId,
             type: "like",
-            title: "Like Baru 💗",
+            title: "Like Baru",
             message: `@${me.username} menyukai postingan kamu.`,
             read: false,
             createdAt: Date.now()
@@ -231,7 +310,7 @@
           id: "notif_" + Date.now(),
           toUserId: post.userId,
           type: "comment",
-          title: "Komentar Baru 💬",
+          title: "Komentar Baru",
           message: `@${me.username} berkomentar: "${text}"`,
           read: false,
           createdAt: Date.now()
