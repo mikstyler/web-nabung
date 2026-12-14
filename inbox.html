@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotak Masuk — KucingMew</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .notif-item {
+      padding: 13px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .notif-item.unread {
+      border-left: 5px solid var(--pink-500);
+      background: #fff8fa;
+    }
+    .notif-item.warning {
+      border-color: #ff6b8b;
+      background: #fff0f4;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div>
+        <div style="font-weight:800;font-size:1rem;">📬 Kotak Masuk</div>
+        <div style="font-size:0.78rem;color:var(--muted);">Notifikasi like, komentar, balasan chat & peringatan</div>
+      </div>
+      <button class="btn-soft btn-fx" id="markReadBtn">Tandai Dibaca</button>
+    </div>
+
+    <div id="notifList"></div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    let dbCache = null;
+    let me = null;
+
+    async function initInbox() {
+      const uid = requireAuth();
+      if (!uid) return;
+      dbCache = await getDB();
+      me = dbCache.users.find((u) => u.id === uid);
+      if (!me) {
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = "login.html";
+        return;
+      }
+
+      renderChrome("home", 0);
+      renderNotifs();
+
+      document.getElementById("markReadBtn").onclick = async () => {
+        (dbCache.notifications || []).forEach((n) => {
+          if (n.toUserId === me.id) n.read = true;
+        });
+        await saveDB(dbCache);
+        renderNotifs();
+        kmToast("Semua notifikasi ditandai sudah dibaca", "🎀");
+      };
+    }
+
+    function renderNotifs() {
+      const listEl = document.getElementById("notifList");
+      const mine = (dbCache.notifications || [])
+        .filter((n) => n.toUserId === me.id)
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      if (!mine.length) {
+        listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Kotak masuk masih kosong.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = mine.map((n) => `
+        <div class="notif-item ${!n.read ? "unread" : ""} ${n.type === "warning" ? "warning" : ""}">
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <strong style="font-size:0.88rem;color:${n.type === "warning" ? "#c81e4b" : "var(--pink-600)"};">${n.title}</strong>
+            <span style="font-size:0.7rem;color:var(--muted);">${timeAgo(n.createdAt)}</span>
+          </div>
+          <div style="font-size:0.84rem;line-height:1.45;">${n.message}</div>
+        </div>
+      `).join("");
+    }
+
+    initInbox();
+  </script>
+</body>
+</html>
