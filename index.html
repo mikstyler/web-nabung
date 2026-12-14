@@ -36,7 +36,6 @@
       background: var(--pink-100);
       flex-shrink: 0;
     }
-    /* Bingkai foto tidak kepotong */
     .post-media-wrap {
       width: 100%;
       background: #220d15;
@@ -51,6 +50,23 @@
       max-height: 440px;
       object-fit: contain;
       display: block;
+    }
+    .post-video {
+      width: 100%;
+      max-height: 440px;
+      background: #18080e;
+      display: block;
+    }
+    .text-post-banner {
+      margin: 0 14px 4px;
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff0f5, #ffe0ea);
+      border: 1.5px solid var(--pink-200);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text);
     }
     .zoom-hint {
       position: absolute;
@@ -134,9 +150,9 @@
     <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <div style="min-width:0;">
         <div style="font-weight:800;font-size:1rem;">Beranda KucingMew</div>
-        <div style="font-size:0.78rem;color:var(--muted);">Ketuk foto untuk memperbesar • Upload foto di <b>Profile</b></div>
+        <div style="font-size:0.78rem;color:var(--muted);">Post foto, video & pesan seru di tab <b>Profile</b></div>
       </div>
-      <a href="profile.html" class="btn-soft btn-fx" style="text-decoration:none;">+ Post Foto</a>
+      <a href="profile.html" class="btn-soft btn-fx" style="text-decoration:none;">+ Buat Post</a>
     </div>
     <div id="feedList"></div>
   </main>
@@ -177,7 +193,7 @@
       overlay.className = "km-modal-overlay";
       overlay.innerHTML = `
         <div class="km-modal">
-          <img src="${(target && target.avatar) || CONFIG.DEFAULT_AVATAR}" alt="${escapeHtml(displayName)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2.5px solid var(--pink-400);margin:0 auto 10px;display:block;" />
+          <img src="${escapeHtml((target && target.avatar) || CONFIG.DEFAULT_AVATAR)}" alt="${escapeHtml(displayName)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2.5px solid var(--pink-400);margin:0 auto 10px;display:block;" />
           <h3>${escapeHtml(displayName)}</h3>
           <p>@${escapeHtml(displayHandle)}</p>
           <div class="user-sheet-btns">
@@ -202,7 +218,7 @@
     function renderFeed() {
       const feed = document.getElementById("feedList");
       if (!dbCache.posts.length) {
-        feed.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Belum ada postingan. Klik <b>Profile</b> untuk posting foto pertama!</div>`;
+        feed.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Belum ada postingan. Klik <b>Profile</b> untuk posting pertama!</div>`;
         return;
       }
 
@@ -213,6 +229,21 @@
         const avatar = (authorUser && authorUser.avatar) || p.avatar || CONFIG.DEFAULT_AVATAR;
         const authorName = (authorUser && authorUser.name) || p.name || p.username;
         const authorHandle = (authorUser && authorUser.username) || p.username;
+        const type = p.type || (p.video ? "video" : p.image ? "image" : "text");
+
+        let mediaBlock = "";
+        if (type === "video" && p.video) {
+          mediaBlock = `<video src="${escapeHtml(p.video)}" controls playsinline preload="metadata" class="post-video"></video>`;
+        } else if (p.image) {
+          mediaBlock = `
+            <div class="post-media-wrap" onclick='openPhotoViewer(${JSON.stringify(p.image)}, ${JSON.stringify("@" + authorHandle + ": " + (p.caption || ""))})'>
+              <img src="${escapeHtml(p.image)}" alt="Postingan ${escapeHtml(authorHandle)}" class="post-img" loading="lazy" />
+              <span class="zoom-hint">Lihat Penuh</span>
+            </div>
+          `;
+        } else {
+          mediaBlock = `<div class="text-post-banner">${formatHashtags(p.caption || "")}</div>`;
+        }
 
         const commentsHTML = (p.comments || []).map((c) => `
           <div class="comment-item">
@@ -231,10 +262,7 @@
                 </div>
               </div>
             </div>
-            <div class="post-media-wrap" onclick='openPhotoViewer(${JSON.stringify(p.image)}, ${JSON.stringify("@" + authorHandle + ": " + (p.caption || ""))})'>
-              <img src="${escapeHtml(p.image)}" alt="Postingan ${escapeHtml(authorHandle)}" class="post-img" loading="lazy" />
-              <span class="zoom-hint">Lihat Penuh</span>
-            </div>
+            ${mediaBlock}
             <div class="post-body">
               <div class="post-actions">
                 <button class="act-pill btn-fx ${isLiked ? "liked" : ""}" onclick="toggleLike('${escapeHtml(p.id)}')">
