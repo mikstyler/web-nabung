@@ -1,0 +1,40 @@
+{
+  "users": [],
+  "posts": [
+    {
+      "id": "post_welcome",
+      "userId": "system_kucingmew",
+      "username": "kucingmew_official",
+      "name": "Admin KucingMew 🐾",
+      "avatar": "https://api.dicebear.com/9.x/adventurer/svg?seed=MewAdmin&backgroundColor=ffd5dc",
+      "image": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800&q=80",
+      "caption": "Selamat datang di KucingMew! Bagikan momen lucumu di sini 💕 #KucingMew #Comel #Pertama",
+      "likes": [],
+      "comments": [
+        {
+          "id": "c_1",
+          "userId": "system_kucingmew",
+          "username": "kucingmew_official",
+          "avatar": "https://api.dicebear.com/9.x/adventurer/svg?seed=MewAdmin&backgroundColor=ffd5dc",
+          "text": "Jangan lupa cek kotak masuk & ramaikan Chat Global ya!",
+          "createdAt": 1734170000000
+        }
+      ],
+      "createdAt": 1734170000000
+    }
+  ],
+  "globalChats": [
+    {
+      "id": "gc_1",
+      "userId": "system_kucingmew",
+      "username": "kucingmew_official",
+      "name": "Admin KucingMew",
+      "avatar": "https://api.dicebear.com/9.x/adventurer/svg?seed=MewAdmin&backgroundColor=ffd5dc",
+      "text": "Halo semuanya! Selamat mengobrol di Chat Global KucingMew 🐱✨",
+      "replyTo": null,
+      "createdAt": 1734170000000
+    }
+  ],
+  "privateChats": [],
+  "notifications": []
+}
