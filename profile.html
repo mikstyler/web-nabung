@@ -34,7 +34,101 @@
     .stat-num { font-weight: 800; font-size: 1.05rem; color: var(--pink-600); }
     .stat-lbl { font-size: 0.72rem; color: var(--muted); }
     .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; }
+
+    /* Mode Post: Foto / Video / Teks */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mode-tab {
+      padding: 9px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+    .mode-tab.active {
+      background: var(--pink-100);
+      border-color: var(--pink-500);
+      color: var(--pink-600);
+    }
+
+    /* Tombol Pilih Media Custom Tema Pink */
+    .media-pick-card {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px dashed var(--pink-400);
+      background: #fff0f5;
+      color: var(--pink-600);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-family: inherit;
+    }
+    .media-pick-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .preview-box {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      background: #220d15;
+      border-radius: 14px;
+      border: 1.5px solid var(--pink-200);
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* 25 Pilihan Avatar Cewek & Cowok */
+    .avatar-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-top: 6px;
+    }
+    .av-choice {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #fff;
+      padding: 2px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .av-choice img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9px;
+      display: block;
+    }
+    .av-choice.selected {
+      border-color: var(--pink-600);
+      box-shadow: 0 0 0 2px rgba(224, 53, 108, 0.25);
+    }
+
     .my-post-card {
       display: flex;
       align-items: center;
@@ -53,7 +147,11 @@
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--bg-soft);
-      cursor: zoom-in;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.72rem;
+      color: var(--pink-600);
     }
     .btn-del-post {
       padding: 8px 12px;
@@ -65,16 +163,6 @@
       font-weight: 700;
       font-size: 0.78rem;
       flex-shrink: 0;
-    }
-    .preview-box {
-      width: 100%;
-      max-height: 240px;
-      object-fit: contain;
-      background: #220d15;
-      border-radius: 14px;
-      border: 1.5px dashed var(--pink-400);
-      margin-bottom: 10px;
-      display: none;
     }
   </style>
 </head>
@@ -106,7 +194,7 @@
       </div>
 
       <div style="display:flex;gap:8px;">
-        <button class="btn-soft btn-fx" style="flex:1;" id="toggleEditBtn">Edit Profil</button>
+        <button class="btn-soft btn-fx" style="flex:1;" id="toggleEditBtn">Edit Profil & Avatar</button>
         <button class="btn-soft btn-fx" id="logoutBtn">Keluar</button>
       </div>
 
@@ -119,35 +207,75 @@
           <label>Bio</label>
           <input type="text" id="editBio" class="input" maxlength="120" />
         </div>
+
         <div class="field">
-          <label>URL Foto Profil</label>
+          <label>Pilih Foto Profil dari Galeri</label>
+          <input type="file" id="avatarGalleryFile" accept="image/*" style="display:none;" />
+          <button type="button" class="media-pick-card btn-fx" id="pickAvatarGalleryBtn">
+            <span class="media-pick-badge">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            </span>
+            <div>
+              <div style="font-weight:800;font-size:0.86rem;">Unggah Foto Profil dari Galeri</div>
+              <div id="avatarGalleryLabel" style="font-size:0.74rem;color:var(--muted);">Ketuk untuk buka album/galeri (terlihat semua user)</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="field">
+          <label>Atau Pilih 1 dari 25 Logo Profil (Cewek / Cowok)</label>
+          <div class="avatar-picker-grid" id="avatarPresetGrid"></div>
+        </div>
+
+        <div class="field">
+          <label>Atau URL Foto Profil</label>
           <input type="url" id="editAvatar" class="input" placeholder="https://..." />
         </div>
+
         <button type="submit" class="btn-pink btn-fx">Simpan Perubahan Profil</button>
       </form>
     </section>
 
     <section class="card">
       <div style="font-weight:800;font-size:1rem;margin-bottom:4px;">Buat Postingan Baru</div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:12px;">
-        Pilih foto dari galeri atau tempel link URL foto, lalu tambahkan deskripsi & hashtag (#).
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
+        Pilih jenis unggahan: Foto, Video, atau Teks/Pesan saja, lalu tambahkan deskripsi & hashtag (#).
+      </div>
+
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab btn-fx active" data-mode="image" onclick="setPostMode('image')">Post Foto</button>
+        <button type="button" class="mode-tab btn-fx" data-mode="video" onclick="setPostMode('video')">Post Video</button>
+        <button type="button" class="mode-tab btn-fx" data-mode="text" onclick="setPostMode('text')">Post Teks</button>
       </div>
 
       <form id="createPostForm">
-        <div class="field">
-          <label>Pilih File Foto (Galeri HP/Komputer)</label>
-          <input type="file" id="postFile" class="input" accept="image/*" />
+        <div class="field" id="mediaUploadBlock">
+          <input type="file" id="postFile" accept="image/*" style="display:none;" />
+          <button type="button" class="media-pick-card btn-fx" id="pickPostMediaBtn">
+            <span class="media-pick-badge">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            </span>
+            <div style="min-width:0;">
+              <div id="pickMediaTitle" style="font-weight:800;font-size:0.88rem;">Pilih Foto dari Galeri</div>
+              <div id="pickMediaSub" style="font-size:0.74rem;color:var(--muted);">Ketuk di sini untuk membuka album/galeri HP</div>
+            </div>
+          </button>
+
+          <img id="postPreviewImg" alt="Preview Foto" class="preview-box" />
+          <video id="postPreviewVideo" controls class="preview-box"></video>
+
+          <div style="margin-top:10px;">
+            <label style="font-size:0.76rem;color:var(--muted);">Atau Tempel URL Media (Opsional)</label>
+            <input type="url" id="postUrl" class="input" placeholder="https://..." />
+          </div>
         </div>
+
         <div class="field">
-          <label>Atau Tempel URL Foto</label>
-          <input type="url" id="postUrl" class="input" placeholder="https://contoh.com/kucing.jpg" />
+          <label id="captionFieldLabel">Deskripsi & Hashtag</label>
+          <textarea id="postCaption" class="input" rows="3" placeholder="Tulis pesan atau ceritamu... contoh: Halo semua #KucingMew #Pink" required></textarea>
         </div>
-        <img id="postPreview" alt="Preview Postingan" class="preview-box" />
-        <div class="field">
-          <label>Deskripsi & Hashtag</label>
-          <textarea id="postCaption" class="input" rows="3" placeholder="Ceritakan momenmu... contoh: Kucing lagi tidur siang #KucingMew #Lucu" required></textarea>
-        </div>
-        <button type="submit" class="btn-pink btn-fx">Bagikan ke Home</button>
+
+        <button type="submit" class="btn-pink btn-fx">Unggah Postingan</button>
       </form>
     </section>
 
@@ -161,9 +289,41 @@
   <script src="config.js"></script>
   <script src="app.js"></script>
   <script>
+    const AVATAR_25_PRESETS = [
+      // 13 Cewek
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=LunaGirl&backgroundColor=ffd5dc",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=SakuraPink&backgroundColor=ffc2d4",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=MochiChan&backgroundColor=ffe0ea",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=BellaRose&backgroundColor=ffd5dc",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=NanaSweet&backgroundColor=ffc2d4",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=ChloeCat&backgroundColor=ffe0ea",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=YukiStar&backgroundColor=ffd5dc",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=LilyBloom&backgroundColor=ffc2d4",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=MiaKitty&backgroundColor=ffe0ea",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=SoraBerry&backgroundColor=ffd5dc",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=ZoePeach&backgroundColor=ffc2d4",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=AyaPop&backgroundColor=ffe0ea",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=RinaSoft&backgroundColor=ffd5dc",
+      // 12 Cowok
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=LeoBoy&backgroundColor=ffe0ea",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=KenjiCool&backgroundColor=ffd5dc",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=MaxChill&backgroundColor=ffc2d4",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=RyuPlay&backgroundColor=ffe0ea",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=EthanMew&backgroundColor=ffd5dc",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=NoahSky&backgroundColor=ffc2d4",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=KaiZero&backgroundColor=ffe0ea",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=LiamFox&backgroundColor=ffd5dc",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=AxelAce&backgroundColor=ffc2d4",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=TobyPaw&backgroundColor=ffe0ea",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=FinnNova&backgroundColor=ffd5dc",
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=RexCute&backgroundColor=ffc2d4"
+    ];
+
     let dbCache = null;
     let me = null;
-    let selectedPhotoData = "";
+    let postMode = "image";
+    let selectedMediaData = "";
+    let selectedAvatarData = "";
 
     async function initProfile() {
       const uid = requireAuth();
@@ -178,7 +338,25 @@
 
       const unread = dbCache.notifications.filter((n) => n.toUserId === uid && !n.read).length;
       renderChrome("profile", unread);
+      buildAvatarPresets();
       renderProfileUI();
+    }
+
+    function buildAvatarPresets() {
+      const grid = document.getElementById("avatarPresetGrid");
+      grid.innerHTML = AVATAR_25_PRESETS.map((url, idx) => `
+        <button type="button" class="av-choice ${me.avatar === url ? "selected" : ""}" data-url="${escapeHtml(url)}" title="Avatar ${idx + 1}" onclick="pickPresetAvatar(this)">
+          <img src="${escapeHtml(url)}" alt="Avatar ${idx + 1}" loading="lazy" />
+        </button>
+      `).join("");
+    }
+
+    function pickPresetAvatar(btn) {
+      document.querySelectorAll(".av-choice").forEach((el) => el.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedAvatarData = btn.dataset.url;
+      document.getElementById("editAvatar").value = selectedAvatarData;
+      document.getElementById("avatarGalleryLabel").textContent = "Avatar pilihan aktif (terlihat semua user)";
     }
 
     function renderProfileUI() {
@@ -190,6 +368,7 @@
       document.getElementById("editName").value = me.name;
       document.getElementById("editBio").value = me.bio || "";
       document.getElementById("editAvatar").value = me.avatar || "";
+      selectedAvatarData = me.avatar || "";
 
       const mine = dbCache.posts.filter((p) => p.userId === me.id);
       const totalLikes = mine.reduce((acc, p) => acc + (p.likes ? p.likes.length : 0), 0);
@@ -205,36 +384,124 @@
       } else {
         listEl.innerHTML = mine
           .sort((a, b) => b.createdAt - a.createdAt)
-          .map((p) => `
-            <div class="my-post-card">
-              <img src="${escapeHtml(p.image)}" alt="Post" class="my-thumb" onclick='openPhotoViewer(${JSON.stringify(p.image)}, ${JSON.stringify(p.caption || "")})' />
-              <div style="flex:1;min-width:0;">
-                <div style="font-size:0.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.caption || "(Tanpa deskripsi)")}</div>
-                <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">${timeAgo(p.createdAt)} • 💗 ${p.likes.length} • 💬 ${(p.comments || []).length}</div>
+          .map((p) => {
+            const type = p.type || (p.video ? "video" : p.image ? "image" : "text");
+            let thumbHTML = `<div class="my-thumb">TEKS</div>`;
+            if (type === "video") thumbHTML = `<div class="my-thumb">▶ VIDEO</div>`;
+            else if (p.image) thumbHTML = `<img src="${escapeHtml(p.image)}" alt="Post" class="my-thumb" />`;
+
+            return `
+              <div class="my-post-card">
+                ${thumbHTML}
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:0.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.caption || "(Postingan)")}</div>
+                  <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">${type.toUpperCase()} • ${timeAgo(p.createdAt)} • 💗 ${p.likes.length}</div>
+                </div>
+                <button type="button" class="btn-del-post btn-fx" onclick="deleteMyPost('${escapeHtml(p.id)}')">Hapus</button>
               </div>
-              <button type="button" class="btn-del-post btn-fx" onclick="deleteMyPost('${escapeHtml(p.id)}')">Hapus</button>
-            </div>
-          `)
+            `;
+          })
           .join("");
       }
     }
 
+    function setPostMode(mode) {
+      postMode = mode;
+      selectedMediaData = "";
+      document.getElementById("postFile").value = "";
+      document.getElementById("postPreviewImg").style.display = "none";
+      document.getElementById("postPreviewVideo").style.display = "none";
+
+      document.querySelectorAll(".mode-tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+
+      const mediaBlock = document.getElementById("mediaUploadBlock");
+      const fileInput = document.getElementById("postFile");
+      const titleEl = document.getElementById("pickMediaTitle");
+      const subEl = document.getElementById("pickMediaSub");
+      const capLabel = document.getElementById("captionFieldLabel");
+
+      if (mode === "image") {
+        mediaBlock.style.display = "block";
+        fileInput.accept = "image/*";
+        titleEl.textContent = "Pilih Foto dari Galeri";
+        subEl.textContent = "Ketuk di sini untuk membuka album/galeri foto";
+        capLabel.textContent = "Deskripsi & Hashtag";
+      } else if (mode === "video") {
+        mediaBlock.style.display = "block";
+        fileInput.accept = "video/*";
+        titleEl.textContent = "Pilih Video dari Galeri";
+        subEl.textContent = "Ketuk di sini untuk membuka galeri video HP";
+        capLabel.textContent = "Judul / Deskripsi Video & Hashtag";
+      } else {
+        mediaBlock.style.display = "none";
+        capLabel.textContent = "Isi Pesan / Status & Hashtag";
+      }
+    }
+
+    document.getElementById("pickPostMediaBtn").onclick = () => {
+      document.getElementById("postFile").click();
+    };
+
+    document.getElementById("postFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const maxSize = postMode === "video" ? 3200000 : 1400000;
+      if (file.size > maxSize) {
+        kmAlert("Ukuran File Terlalu Besar", postMode === "video" ? "Gunakan video pendek di bawah 3.2 MB atau pakai URL video." : "Gunakan foto di bawah 1.4 MB atau pakai URL foto.", "🐾");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedMediaData = reader.result;
+        const imgPrev = document.getElementById("postPreviewImg");
+        const vidPrev = document.getElementById("postPreviewVideo");
+        if (postMode === "video") {
+          imgPrev.style.display = "none";
+          vidPrev.src = selectedMediaData;
+          vidPrev.style.display = "block";
+        } else {
+          vidPrev.style.display = "none";
+          imgPrev.src = selectedMediaData;
+          imgPrev.style.display = "block";
+        }
+        document.getElementById("pickMediaSub").textContent = `Terpilih: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const avGalInput = document.getElementById("avatarGalleryFile");
+    document.getElementById("pickAvatarGalleryBtn").onclick = () => avGalInput.click();
+    avGalInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 1200000) {
+        kmAlert("Foto Profil Terlalu Besar", "Pilih foto di bawah 1.2 MB agar tampil cepat untuk semua user.", "🐾");
+        avGalInput.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedAvatarData = reader.result;
+        document.getElementById("editAvatar").value = "";
+        document.querySelectorAll(".av-choice").forEach((el) => el.classList.remove("selected"));
+        document.getElementById("avatarGalleryLabel").textContent = `Foto galeri dipilih: ${file.name}`;
+        kmToast("Foto profil siap disimpan", "🎀");
+      };
+      reader.readAsDataURL(file);
+    });
+
     async function deleteMyPost(postId) {
       const target = dbCache.posts.find((p) => p.id === postId && p.userId === me.id);
       if (!target) return;
-
-      const ok = await kmConfirm(
-        "Hapus Postingan?",
-        `Postingan "${(target.caption || "Foto").slice(0, 45)}" akan dihapus permanen dari Home.`,
-        "Ya, Hapus",
-        "🗑️"
-      );
+      const ok = await kmConfirm("Hapus Postingan?", "Postingan ini akan dihapus permanen dari Home.", "Ya, Hapus", "🗑️");
       if (!ok) return;
-
       dbCache.posts = dbCache.posts.filter((p) => p.id !== postId);
       await saveDB(dbCache);
       renderProfileUI();
-      kmToast("Postingan berhasil dihapus", "🗑️");
+      kmToast("Postingan dihapus", "🗑️");
     }
 
     document.getElementById("toggleEditBtn").onclick = () => {
@@ -254,8 +521,12 @@
       e.preventDefault();
       me.name = document.getElementById("editName").value.trim() || me.name;
       me.bio = document.getElementById("editBio").value.trim();
-      const av = document.getElementById("editAvatar").value.trim();
-      if (av) me.avatar = av;
+      const typedUrl = document.getElementById("editAvatar").value.trim();
+      if (typedUrl) {
+        me.avatar = typedUrl;
+      } else if (selectedAvatarData) {
+        me.avatar = selectedAvatarData;
+      }
 
       const idx = dbCache.users.findIndex((u) => u.id === me.id);
       if (idx !== -1) dbCache.users[idx] = me;
@@ -263,56 +534,33 @@
       await saveDB(dbCache);
       renderProfileUI();
       document.getElementById("editProfileForm").style.display = "none";
-      kmToast("Profil berhasil diperbarui", "✨");
-    });
-
-    const previewEl = document.getElementById("postPreview");
-    document.getElementById("postFile").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (file.size > 1200000) {
-        kmAlert("Ukuran File Terlalu Besar", "Gunakan foto di bawah 1.2 MB atau pakai URL foto agar database tetap ringan.", "🐾");
-        e.target.value = "";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        selectedPhotoData = reader.result;
-        previewEl.src = selectedPhotoData;
-        previewEl.style.display = "block";
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("postUrl").addEventListener("input", (e) => {
-      const url = e.target.value.trim();
-      if (url) {
-        selectedPhotoData = url;
-        previewEl.src = url;
-        previewEl.style.display = "block";
-      } else if (!document.getElementById("postFile").files.length) {
-        selectedPhotoData = "";
-        previewEl.style.display = "none";
-      }
+      kmToast("Profil & foto profil berhasil diperbarui", "✨");
     });
 
     document.getElementById("createPostForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const finalImg = selectedPhotoData || document.getElementById("postUrl").value.trim();
       const caption = document.getElementById("postCaption").value.trim();
+      const urlVal = document.getElementById("postUrl").value.trim();
+      const mediaVal = selectedMediaData || urlVal;
 
-      if (!finalImg) {
-        await kmAlert("Foto Belum Dipilih", "Silakan pilih foto dari perangkat atau masukkan link URL foto terlebih dahulu.", "📸");
+      if (postMode === "image" && !mediaVal) {
+        await kmAlert("Foto Belum Dipilih", "Pilih foto dari galeri atau isi URL foto terlebih dahulu.", "📸");
+        return;
+      }
+      if (postMode === "video" && !mediaVal) {
+        await kmAlert("Video Belum Dipilih", "Pilih video dari galeri atau isi URL video terlebih dahulu.", "🎬");
         return;
       }
 
       const newPost = {
         id: "post_" + Date.now(),
+        type: postMode,
         userId: me.id,
         username: me.username,
         name: me.name,
         avatar: me.avatar || CONFIG.DEFAULT_AVATAR,
-        image: finalImg,
+        image: postMode === "image" ? mediaVal : "",
+        video: postMode === "video" ? mediaVal : "",
         caption,
         likes: [],
         comments: [],
@@ -321,8 +569,7 @@
 
       dbCache.posts.unshift(newPost);
       await saveDB(dbCache);
-
-      await kmAlert("Berhasil Diposting!", "Postingan fotomu sekarang tampil di halaman Home.", "🎉");
+      await kmAlert("Berhasil Diunggah!", "Postinganmu sekarang tampil di halaman Home.", "🎉");
       window.location.href = "index.html";
     });
 
