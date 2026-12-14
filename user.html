@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Member — KucingMew</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .u-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .u-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--pink-400);
+      background: var(--pink-100);
+    }
+    .u-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .u-thumb {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      cursor: zoom-in;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div style="margin-bottom:10px;">
+      <a href="chat-global.html" class="btn-soft btn-fx" style="text-decoration:none;display:inline-block;">← Kembali</a>
+    </div>
+
+    <section class="card" id="userProfileCard">
+      <div class="u-head">
+        <img id="uAvatar" src="" alt="Avatar" class="u-avatar" />
+        <div style="flex:1;min-width:0;">
+          <div id="uName" style="font-weight:800;font-size:1.1rem;">-</div>
+          <div id="uHandle" style="font-size:0.82rem;color:var(--pink-600);font-weight:700;">@-</div>
+          <div id="uBio" style="font-size:0.82rem;color:var(--muted);margin-top:4px;">-</div>
+        </div>
+      </div>
+      <button type="button" class="btn-pink btn-fx" id="chatThisUserBtn">Chat Privat Sekarang</button>
+    </section>
+
+    <section class="card">
+      <div style="font-weight:800;font-size:0.95rem;">Postingan Member</div>
+      <div class="u-grid" id="userPostsGrid"></div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    async function initUserView() {
+      const uid = requireAuth();
+      if (!uid) return;
+      const db = await getDB();
+      const unread = db.notifications.filter((n) => n.toUserId === uid && !n.read).length;
+      renderChrome("global", unread);
+
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get("id");
+      const target = db.users.find((u) => u.id === targetId);
+
+      if (!target) {
+        document.getElementById("uName").textContent = "Member Tidak Ditemukan";
+        document.getElementById("chatThisUserBtn").style.display = "none";
+        return;
+      }
+
+      document.getElementById("uAvatar").src = target.avatar || CONFIG.DEFAULT_AVATAR;
+      document.getElementById("uName").textContent = target.name;
+      document.getElementById("uHandle").textContent = `@${target.username}`;
+      document.getElementById("uBio").textContent = target.bio || "Belum ada bio.";
+      document.getElementById("chatThisUserBtn").onclick = () => {
+        window.location.href = `chat.html?with=${encodeURIComponent(target.id)}`;
+      };
+
+      const posts = db.posts.filter((p) => p.userId === target.id).sort((a, b) => b.createdAt - a.createdAt);
+      const grid = document.getElementById("userPostsGrid");
+      if (!posts.length) {
+        grid.innerHTML = `<div style="grid-column:span 3;font-size:0.82rem;color:var(--muted);padding:8px 0;">Belum ada postingan.</div>`;
+      } else {
+        grid.innerHTML = posts.map((p) => `
+          <img src="${escapeHtml(p.image)}" alt="Post" class="u-thumb" onclick='openPhotoViewer(${JSON.stringify(p.image)}, ${JSON.stringify(p.caption || "")})' />
+        `).join("");
+      }
+    }
+
+    initUserView();
+  </script>
+</body>
+</html>
