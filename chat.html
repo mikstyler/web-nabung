@@ -17,7 +17,6 @@
       margin-bottom: 8px;
     }
 
-    /* Mode Room Chat Layar Penuh */
     body.room-fullscreen {
       padding-bottom: 0;
       overflow: hidden;
@@ -103,12 +102,69 @@
       color: #fff;
       border-bottom-right-radius: 4px;
     }
+    .pm-img {
+      width: 100%;
+      max-width: 240px;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      margin-bottom: 6px;
+      cursor: zoom-in;
+      background: rgba(255, 255, 255, 0.2);
+    }
     .wa-footer {
       background: #fff;
       border-top: 1px solid var(--border);
       padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
       display: flex;
+      align-items: center;
       gap: 8px;
+    }
+    .gallery-pick-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      border: 1.5px solid var(--pink-200);
+      background: var(--pink-100);
+      color: var(--pink-600);
+      display: grid;
+      place-items: center;
+    }
+
+    /* Sheet pratinjau gambar sebelum dikirim */
+    .img-send-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 230;
+      background: rgba(38, 13, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .img-send-sheet.open {
+      display: flex;
+    }
+    .img-send-box {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border: 2px solid var(--pink-200);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    .img-send-preview {
+      width: 100%;
+      max-height: 270px;
+      object-fit: contain;
+      background: #220d15;
+      border-radius: 16px;
+      display: block;
+      margin-bottom: 12px;
     }
   </style>
 </head>
@@ -121,7 +177,6 @@
     </section>
   </main>
 
-  <!-- Room Chat Privat Fullscreen -->
   <section class="wa-room" id="waRoom">
     <header class="wa-header">
       <button type="button" class="wa-back-btn btn-fx" id="backToHomeBtn">← Home</button>
@@ -138,10 +193,31 @@
     <div class="wa-body" id="pmMessages"></div>
 
     <form class="wa-footer" id="dmForm">
+      <input type="file" id="dmImageInput" accept="image/*" style="display:none;" />
+      <button type="button" class="gallery-pick-btn btn-fx" id="openDmGalleryBtn" aria-label="Pilih Gambar dari Galeri" title="Pilih Gambar dari Galeri">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="4"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="m21 15-5-5L5 21"/>
+        </svg>
+      </button>
       <input type="text" id="dmInput" class="input" placeholder="Ketik pesan..." required />
-      <button type="submit" class="btn-pink btn-fx" style="width:auto;padding:0 18px;">Kirim</button>
+      <button type="submit" class="btn-pink btn-fx" style="width:auto;padding:0 16px;">Kirim</button>
     </form>
   </section>
+
+  <!-- Modal Kirim Gambar + Caption Opsional -->
+  <div class="img-send-sheet" id="imgSendSheet">
+    <div class="img-send-box">
+      <div style="font-weight:800;font-size:0.95rem;color:var(--pink-600);margin-bottom:10px;">Kirim Gambar ke Chat</div>
+      <img id="sheetImgPreview" src="" alt="Preview Gambar" class="img-send-preview" />
+      <input type="text" id="sheetCaptionInput" class="input" placeholder="Tambah caption (opsional, boleh dikosongkan)..." style="margin-bottom:12px;" />
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-soft btn-fx" style="flex:1;" id="cancelImgSendBtn">Batal</button>
+        <button type="button" class="btn-pink btn-fx" style="flex:1;" id="confirmImgSendBtn">Kirim Foto</button>
+      </div>
+    </div>
+  </div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
@@ -149,6 +225,7 @@
     let dbCache = null;
     let me = null;
     let targetUser = null;
+    let pendingChatImage = "";
 
     async function initPM() {
       const uid = requireAuth();
@@ -197,8 +274,7 @@
       if (!targetUser) return;
 
       document.body.classList.add("room-fullscreen");
-      const room = document.getElementById("waRoom");
-      room.classList.add("open");
+      document.getElementById("waRoom").classList.add("open");
 
       document.getElementById("waPeerAvatar").src = targetUser.avatar || CONFIG.DEFAULT_AVATAR;
       document.getElementById("waPeerName").textContent = targetUser.name;
@@ -212,6 +288,64 @@
 
     document.getElementById("backToHomeBtn").onclick = () => {
       window.location.href = "index.html";
+    };
+
+    const dmFileInput = document.getElementById("dmImageInput");
+    document.getElementById("openDmGalleryBtn").onclick = () => dmFileInput.click();
+
+    dmFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 1500000) {
+        kmAlert("Foto Terlalu Besar", "Pilih gambar di bawah 1.5 MB agar pengiriman lancar.", "🐾");
+        dmFileInput.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingChatImage = reader.result;
+        document.getElementById("sheetImgPreview").src = pendingChatImage;
+        document.getElementById("sheetCaptionInput").value = "";
+        document.getElementById("imgSendSheet").classList.add("open");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("cancelImgSendBtn").onclick = () => {
+      pendingChatImage = "";
+      dmFileInput.value = "";
+      document.getElementById("imgSendSheet").classList.remove("open");
+    };
+
+    document.getElementById("confirmImgSendBtn").onclick = async () => {
+      if (!targetUser || !pendingChatImage) return;
+      const caption = document.getElementById("sheetCaptionInput").value.trim();
+
+      dbCache.privateChats = dbCache.privateChats || [];
+      dbCache.privateChats.push({
+        id: "pm_" + Date.now(),
+        fromId: me.id,
+        toId: targetUser.id,
+        image: pendingChatImage,
+        text: caption,
+        createdAt: Date.now()
+      });
+
+      dbCache.notifications.unshift({
+        id: "notif_" + Date.now(),
+        toUserId: targetUser.id,
+        type: "dm",
+        title: "Gambar Privat Baru",
+        message: caption ? `@${me.username} mengirim foto: "${caption}"` : `@${me.username} mengirim sebuah foto.`,
+        read: false,
+        createdAt: Date.now()
+      });
+
+      pendingChatImage = "";
+      dmFileInput.value = "";
+      document.getElementById("imgSendSheet").classList.remove("open");
+      await saveDB(dbCache);
+      await loadDM();
     };
 
     async function loadDM() {
@@ -229,9 +363,14 @@
 
       box.innerHTML = msgs.map((m) => {
         const mine = m.fromId === me.id;
+        const imgHTML = m.image
+          ? `<img src="${escapeHtml(m.image)}" alt="Gambar Chat" class="pm-img" onclick='openPhotoViewer(${JSON.stringify(m.image)}, ${JSON.stringify(m.text || "Foto Chat")})' />`
+          : "";
+        const textHTML = m.text ? `<div>${escapeHtml(m.text)}</div>` : "";
         return `
           <div class="pm-bubble ${mine ? "mine" : "other"}">
-            <div>${escapeHtml(m.text)}</div>
+            ${imgHTML}
+            ${textHTML}
             <div style="font-size:0.66rem;opacity:0.75;margin-top:4px;text-align:${mine ? "right" : "left"};">${timeAgo(m.createdAt)}</div>
           </div>
         `;
