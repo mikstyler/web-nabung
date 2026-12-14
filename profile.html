@@ -2,579 +2,285 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Profile</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — KucingMew</title>
+  <link rel="stylesheet" href="style.css" />
   <style>
-    :root {
-      --bg-dark: #0a0a0c;
-      --card-bg: #141419;
-      --accent-red: #ff2a4b;
-      --accent-glow: rgba(255, 42, 75, 0.4);
-      --text-main: #ffffff;
-      --text-muted: #8e8e98;
-      --border-color: rgba(255, 42, 75, 0.25);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 16px 16px 104px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .top-bar {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--accent-red);
-      text-shadow: 0 0 12px var(--accent-glow);
-    }
-
-    .sync-badge {
-      font-size: 11px;
-      font-weight: 700;
-      color: #4ade80;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 4px 10px;
-      border-radius: 99px;
-    }
-
-    /* Kartu Utama Profile */
-    .profile-card {
-      background: linear-gradient(150deg, #191922, #111116);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
-    }
-
-    .profile-head {
+    .prof-head {
       display: flex;
       align-items: center;
       gap: 14px;
+      margin-bottom: 14px;
     }
-
-    .avatar-wrap {
-      position: relative;
-      width: 68px;
-      height: 68px;
-      flex-shrink: 0;
-    }
-
-    .avatar-img {
+    .prof-avatar {
       width: 68px;
       height: 68px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid var(--accent-red);
-      box-shadow: 0 0 18px var(--accent-glow);
-      display: none;
-      background: #1d1d26;
+      border: 3px solid var(--pink-400);
+      background: var(--pink-100);
     }
-
-    .avatar-img.show {
-      display: block;
-    }
-
-    .avatar-fallback {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #ff2a4b, #9b1128);
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 0 18px var(--accent-glow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      font-weight: 900;
-      color: #ffffff;
-    }
-
-    .avatar-fallback.hide {
-      display: none;
-    }
-
-    .profile-identity h2 {
-      font-size: 17px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 3px;
-    }
-
-    .profile-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .stats-mini {
+    .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-    }
-
-    .stat-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 12px;
-      padding: 10px 8px;
       text-align: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 14px;
     }
-
-    .stat-box span {
-      display: block;
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-    }
-
-    .stat-box strong {
-      font-size: 12px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .btn-detail {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(90deg, #ff1e42, #d41434);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px var(--accent-glow);
-    }
-
-    .btn-detail:active {
-      transform: scale(0.97);
-    }
-
-    /* Panel Detail Akun */
-    .detail-panel {
-      display: none;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 16px;
-      flex-direction: column;
-      gap: 10px;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .detail-panel.show {
-      display: flex;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .detail-heading {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      color: var(--accent-red);
-      margin-bottom: 2px;
-    }
-
-    .info-row {
-      background: #0e0e13;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 12px;
-      padding: 11px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .info-left span {
-      display: block;
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-
-    .info-left strong {
-      font-size: 13px;
-      color: #ffffff;
-      word-break: break-all;
-    }
-
-    .btn-copy {
-      border: 1px solid rgba(255, 42, 75, 0.45);
-      background: rgba(255, 42, 75, 0.16);
-      color: #ff4d6a;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 7px 11px;
-      border-radius: 9px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-copy.copied {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: rgba(34, 197, 94, 0.5);
-      color: #4ade80;
-    }
-
-    .dc-input {
-      width: 100%;
-      background: #16161e;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 9px;
-      padding: 7px 9px;
-      color: #fff;
-      font-size: 12px;
-      outline: none;
-      margin-top: 4px;
-    }
-
-    /* Toast Notifikasi Salin */
-    .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: #1d1d26;
-      border: 1px solid rgba(34, 197, 94, 0.55);
-      color: #4ade80;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 9px 16px;
-      border-radius: 99px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 120;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav-wrap {
-      position: fixed;
-      bottom: 12px;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: center;
-      padding: 0 14px;
-      z-index: 50;
-      pointer-events: none;
-    }
-
-    .bottom-nav {
-      pointer-events: auto;
-      width: 100%;
-      max-width: 420px;
-      height: 64px;
-      background: rgba(20, 20, 26, 0.96);
-      border: 1px solid var(--border-color);
-      border-radius: 22px;
-      padding: 0 10px;
+    .stat-num { font-weight: 800; font-size: 1.05rem; color: var(--pink-600); }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
+    .my-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(10px);
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
     }
-
-    .nav-item {
-      text-decoration: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 10px;
-      font-weight: 700;
+    .my-thumb {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
     }
-
-    .nav-item .nav-icon {
-      font-size: 17px;
-      line-height: 1;
-    }
-
-    .nav-item.active {
-      color: var(--accent-red);
-    }
-
-    .nav-pola-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .nav-pola-btn {
-      text-decoration: none;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #ff2e4f, #c91130);
-      border: 3px solid #0a0a0c;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      transform: translateY(-14px);
-      box-shadow: 0 0 22px var(--accent-glow), 0 8px 18px rgba(0, 0, 0, 0.6);
-    }
-
-    .nav-pola-btn .pola-icon {
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    .nav-pola-btn .pola-label {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
+    .preview-box {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1.5px dashed var(--pink-400);
+      margin-bottom: 10px;
+      display: none;
     }
   </style>
 </head>
 <body>
-  <div class="toast" id="toast-msg">ID berhasil disalin!</div>
-
-  <div class="container">
-    <div class="top-bar">
-      <div class="title">👤 PROFILE</div>
-      <div class="sync-badge" id="db-status">● Tersinkron</div>
-    </div>
-
-    <div class="profile-card">
-      <div class="profile-head">
-        <div class="avatar-wrap">
-          <img id="p-avatar" class="avatar-img" alt="Foto Profile Telegram" />
-          <div id="p-avatar-fallback" class="avatar-fallback">TG</div>
-        </div>
-        <div class="profile-identity">
-          <h2 id="p-name">Guest User</h2>
-          <div class="profile-sub" id="p-handle">@username</div>
+  <main class="container">
+    <section class="card">
+      <div class="prof-head">
+        <img id="profAvatar" src="" alt="Avatar" class="prof-avatar" />
+        <div style="flex:1;">
+          <div id="profName" style="font-weight:800;font-size:1.1rem;">-</div>
+          <div id="profHandle" style="font-size:0.82rem;color:var(--pink-600);font-weight:700;">@-</div>
+          <div id="profBio" style="font-size:0.82rem;color:var(--muted);margin-top:3px;">-</div>
         </div>
       </div>
 
-      <div class="stats-mini">
-        <div class="stat-box">
-          <span>SALDO</span>
-          <strong id="p-saldo">Rp 0</strong>
+      <div class="stats-row">
+        <div>
+          <div class="stat-num" id="statPosts">0</div>
+          <div class="stat-lbl">Postingan</div>
         </div>
-        <div class="stat-box">
-          <span>LIMIT POLA</span>
-          <strong id="p-pola">25</strong>
+        <div>
+          <div class="stat-num" id="statLikes">0</div>
+          <div class="stat-lbl">Total Like</div>
         </div>
-        <div class="stat-box">
-          <span>LIMIT SPIN</span>
-          <strong id="p-spin">3</strong>
-        </div>
-      </div>
-
-      <button type="button" class="btn-detail" onclick="toggleDetail()">
-        DETAIL AKUN
-      </button>
-    </div>
-
-    <!-- Detail Kelengkapan Akun -->
-    <div class="detail-panel show" id="detail-panel">
-      <div class="detail-heading">KELENGKAPAN AKUN</div>
-
-      <div class="info-row">
-        <div class="info-left">
-          <span>TELEGRAM ID</span>
-          <strong id="p-id">0</strong>
-        </div>
-        <button type="button" class="btn-copy" id="copy-id-btn" onclick="copyTelegramId()">
-          SALIN ID
-        </button>
-      </div>
-
-      <div class="info-row">
-        <div class="info-left">
-          <span>USERNAME TELEGRAM</span>
-          <strong id="p-username">-</strong>
+        <div>
+          <div class="stat-num" id="statComments">0</div>
+          <div class="stat-lbl">Komentar</div>
         </div>
       </div>
 
-      <div class="info-row">
-        <div class="info-left">
-          <span>BAHASA / STATUS</span>
-          <strong id="p-meta">ID • Member</strong>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-soft btn-fx" style="flex:1;" id="toggleEditBtn">✏️ Edit Profil</button>
+        <button class="btn-soft btn-fx" id="logoutBtn">Keluar</button>
+      </div>
+
+      <form id="editProfileForm" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+        <div class="field">
+          <label>Nama Tampilan</label>
+          <input type="text" id="editName" class="input" required />
         </div>
-      </div>
-
-      <div class="info-row">
-        <div class="info-left" style="width: 100%;">
-          <span>DISCORD (DC)</span>
-          <input
-            type="text"
-            id="p-dc-input"
-            class="dc-input"
-            placeholder="Masukkan username Discord kamu..."
-            onchange="saveDiscord()"
-          />
+        <div class="field">
+          <label>Bio</label>
+          <input type="text" id="editBio" class="input" maxlength="120" />
         </div>
-      </div>
-    </div>
-  </div>
+        <div class="field">
+          <label>URL Foto Profil</label>
+          <input type="url" id="editAvatar" class="input" placeholder="https://..." />
+        </div>
+        <button type="submit" class="btn-pink btn-fx">Simpan Perubahan Profil</button>
+      </form>
+    </section>
 
-  <!-- Navigasi Bawah -->
-  <div class="bottom-nav-wrap">
-    <nav class="bottom-nav">
-      <a class="nav-item" href="loading.html?next=index.html"><span class="nav-icon">🏠</span><span>Home</span></a>
-      <a class="nav-item" href="loading.html?next=riwayat.html"><span class="nav-icon">🕒</span><span>Riwayat</span></a>
-      <div class="nav-pola-wrap">
-        <a class="nav-pola-btn" href="loading.html?next=pola.html"><span class="pola-icon">🎯</span><span class="pola-label">POLA</span></a>
+    <section class="card">
+      <div style="font-weight:800;font-size:1rem;margin-bottom:4px;">📸 Buat Postingan Baru</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:12px;">
+        Pilih foto dari galeri atau tempel link URL foto, lalu tambahkan deskripsi & hashtag (#).
       </div>
-      <a class="nav-item" href="loading.html?next=tarik.html"><span class="nav-icon">💸</span><span>Tarik</span></a>
-      <a class="nav-item active" href="profile.html"><span class="nav-icon">👤</span><span>Profile</span></a>
-    </nav>
-  </div>
 
+      <form id="createPostForm">
+        <div class="field">
+          <label>Pilih File Foto (Galeri HP/Komputer)</label>
+          <input type="file" id="postFile" class="input" accept="image/*" />
+        </div>
+        <div class="field">
+          <label>Atau Tempel URL Foto</label>
+          <input type="url" id="postUrl" class="input" placeholder="https://contoh.com/kucing.jpg" />
+        </div>
+        <img id="postPreview" alt="Preview Postingan" class="preview-box" />
+        <div class="field">
+          <label>Deskripsi & Hashtag</label>
+          <textarea id="postCaption" class="input" rows="3" placeholder="Ceritakan momenmu... contoh: Kucing lagi tidur siang #KucingMew #Lucu" required></textarea>
+        </div>
+        <button type="submit" class="btn-pink btn-fx">Bagikan ke Home</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div style="font-weight:800;font-size:0.95rem;">Postingan Saya</div>
+      <div class="my-grid" id="myPostsGrid"></div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    let dbCache = null;
+    let me = null;
+    let selectedPhotoData = "";
 
-    const u = tg.initDataUnsafe?.user || null;
-    const fullName = u ? ([u.first_name, u.last_name].filter(Boolean).join(" ") || "Telegram User") : "Guest";
-    const usernameText = u?.username ? `@${u.username}` : "-";
-    const tgIdText = u?.id ? String(u.id) : "8945118379";
+    async function initProfile() {
+      const uid = requireAuth();
+      if (!uid) return;
+      dbCache = await getDB();
+      me = dbCache.users.find((u) => u.id === uid);
+      if (!me) {
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = "login.html";
+        return;
+      }
 
-    document.getElementById("p-name").textContent = fullName;
-    document.getElementById("p-handle").textContent = usernameText;
-    document.getElementById("p-username").textContent = usernameText;
-    document.getElementById("p-id").textContent = tgIdText;
-    document.getElementById("p-meta").textContent = `${(u?.language_code || "id").toUpperCase()} • ${u?.is_premium ? "TG Premium" : "Standard"}`;
-
-    // Avatar / Foto Profile Telegram (pakai photo_url jika tersedia, fallback inisial)
-    const initial = fullName.trim().charAt(0).toUpperCase() || "T";
-    const fallbackEl = document.getElementById("p-avatar-fallback");
-    const avatarEl = document.getElementById("p-avatar");
-    fallbackEl.textContent = initial;
-
-    if (u?.photo_url) {
-      avatarEl.src = u.photo_url;
-      avatarEl.onload = () => {
-        avatarEl.classList.add("show");
-        fallbackEl.classList.add("hide");
-      };
-      avatarEl.onerror = () => {
-        avatarEl.classList.remove("show");
-        fallbackEl.classList.remove("hide");
-      };
+      const unread = dbCache.notifications.filter((n) => n.toUserId === uid && !n.read).length;
+      renderChrome("profile", unread);
+      renderProfileUI();
     }
 
-    // Baca saldo & limit dari state lokal (dan siap disinkronkan ke cloud DB)
-    const STORAGE_KEY = "dadugo_user_state_v1";
-    let state = { saldo: 0, polaLimit: 25, spinLimit: 3, discord: "" };
+    function renderProfileUI() {
+      document.getElementById("profAvatar").src = me.avatar || CONFIG.DEFAULT_AVATAR;
+      document.getElementById("profName").textContent = me.name;
+      document.getElementById("profHandle").textContent = `@${me.username}`;
+      document.getElementById("profBio").textContent = me.bio || "Belum ada bio.";
 
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) state = { ...state, ...JSON.parse(raw) };
-    } catch {}
+      document.getElementById("editName").value = me.name;
+      document.getElementById("editBio").value = me.bio || "";
+      document.getElementById("editAvatar").value = me.avatar || "";
 
-    document.getElementById("p-saldo").textContent = "Rp " + Number(state.saldo || 0).toLocaleString("id-ID");
-    document.getElementById("p-pola").textContent = state.polaLimit ?? 25;
-    document.getElementById("p-spin").textContent = state.spinLimit ?? 3;
-    document.getElementById("p-dc-input").value = state.discord || "";
+      const mine = dbCache.posts.filter((p) => p.userId === me.id);
+      const totalLikes = mine.reduce((acc, p) => acc + (p.likes ? p.likes.length : 0), 0);
+      const totalComments = mine.reduce((acc, p) => acc + (p.comments ? p.comments.length : 0), 0);
 
-    function toggleDetail() {
-      document.getElementById("detail-panel").classList.toggle("show");
-      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-    }
+      document.getElementById("statPosts").textContent = mine.length;
+      document.getElementById("statLikes").textContent = totalLikes;
+      document.getElementById("statComments").textContent = totalComments;
 
-    function saveDiscord() {
-      state.discord = document.getElementById("p-dc-input").value.trim();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
-      showToast("Data Discord disimpan");
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast-msg");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 1800);
-    }
-
-    function copyTelegramId() {
-      const idToCopy = document.getElementById("p-id").textContent.trim();
-      const btn = document.getElementById("copy-id-btn");
-
-      const doneCopy = () => {
-        btn.textContent = "TERSALIN ✓";
-        btn.classList.add("copied");
-        showToast(`ID ${idToCopy} berhasil disalin!`);
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-        setTimeout(() => {
-          btn.textContent = "SALIN ID";
-          btn.classList.remove("copied");
-        }, 1600);
-      };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(idToCopy).then(doneCopy).catch(() => fallbackCopy(idToCopy, doneCopy));
+      const grid = document.getElementById("myPostsGrid");
+      if (!mine.length) {
+        grid.innerHTML = `<div style="grid-column:span 3;font-size:0.82rem;color:var(--muted);padding:10px 0;">Belum ada postingan milikmu.</div>`;
       } else {
-        fallbackCopy(idToCopy, doneCopy);
+        grid.innerHTML = mine
+          .sort((a, b) => b.createdAt - a.createdAt)
+          .map((p) => `<img src="${p.image}" alt="Post" class="my-thumb" />`)
+          .join("");
       }
     }
 
-    function fallbackCopy(text, cb) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch {}
-      document.body.removeChild(ta);
-      cb();
-    }
+    document.getElementById("toggleEditBtn").onclick = () => {
+      const form = document.getElementById("editProfileForm");
+      form.style.display = form.style.display === "none" ? "block" : "none";
+    };
+
+    document.getElementById("logoutBtn").onclick = async () => {
+      const ok = await kmConfirm("Keluar Akun?", "Kamu akan kembali ke halaman login.", "Keluar", "👋");
+      if (ok) {
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = "login.html";
+      }
+    };
+
+    document.getElementById("editProfileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      me.name = document.getElementById("editName").value.trim() || me.name;
+      me.bio = document.getElementById("editBio").value.trim();
+      const av = document.getElementById("editAvatar").value.trim();
+      if (av) me.avatar = av;
+
+      const idx = dbCache.users.findIndex((u) => u.id === me.id);
+      if (idx !== -1) dbCache.users[idx] = me;
+
+      await saveDB(dbCache);
+      renderProfileUI();
+      document.getElementById("editProfileForm").style.display = "none";
+      kmToast("Profil berhasil diperbarui", "✨");
+    });
+
+    const previewEl = document.getElementById("postPreview");
+    document.getElementById("postFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 1200000) {
+        kmAlert("Ukuran File Terlalu Besar", "Gunakan foto di bawah 1.2 MB atau pakai URL foto agar database tetap ringan.", "🐾");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedPhotoData = reader.result;
+        previewEl.src = selectedPhotoData;
+        previewEl.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("postUrl").addEventListener("input", (e) => {
+      const url = e.target.value.trim();
+      if (url) {
+        selectedPhotoData = url;
+        previewEl.src = url;
+        previewEl.style.display = "block";
+      } else if (!document.getElementById("postFile").files.length) {
+        selectedPhotoData = "";
+        previewEl.style.display = "none";
+      }
+    });
+
+    document.getElementById("createPostForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const finalImg = selectedPhotoData || document.getElementById("postUrl").value.trim();
+      const caption = document.getElementById("postCaption").value.trim();
+
+      if (!finalImg) {
+        await kmAlert("Foto Belum Dipilih", "Silakan pilih foto dari perangkat atau masukkan link URL foto terlebih dahulu.", "📸");
+        return;
+      }
+
+      const newPost = {
+        id: "post_" + Date.now(),
+        userId: me.id,
+        username: me.username,
+        name: me.name,
+        avatar: me.avatar || CONFIG.DEFAULT_AVATAR,
+        image: finalImg,
+        caption,
+        likes: [],
+        comments: [],
+        createdAt: Date.now()
+      };
+
+      dbCache.posts.unshift(newPost);
+      await saveDB(dbCache);
+
+      await kmAlert("Berhasil Diposting!", "Postingan fotomu sekarang tampil di halaman Home.", "🎉");
+      window.location.href = "index.html";
+    });
+
+    initProfile();
   </script>
 </body>
 </html>
