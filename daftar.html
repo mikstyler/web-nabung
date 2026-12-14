@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar — KucingMew</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { padding-bottom: 24px; display: flex; align-items: center; justify-content: center; }
+    .auth-box {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: var(--shadow);
+    }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="auth-box">
+    <div style="text-align:center;margin-bottom:18px;">
+      <h1 class="brand-name" style="font-size:1.45rem;">Daftar KucingMew</h1>
+      <p style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Akunmu akan tercatat langsung ke database JSON</p>
+    </div>
+
+    <form id="registerForm">
+      <div class="field">
+        <label>Nama Tampilan</label>
+        <input type="text" id="name" class="input" placeholder="Contoh: Mewy Cantik" required />
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="username" class="input" placeholder="tanpa spasi, misal: mewy_01" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" class="input" placeholder="Minimal 4 karakter" minlength="4" required />
+      </div>
+      <div class="field">
+        <label>URL Foto Profil (Opsional)</label>
+        <input type="url" id="avatar" class="input" placeholder="Kosongkan untuk avatar otomatis" />
+      </div>
+      <button type="submit" class="btn-pink btn-fx">Buat Akun & Masuk</button>
+    </form>
+
+    <p style="text-align:center;font-size:0.84rem;color:var(--muted);margin-top:16px;">
+      Sudah punya akun? <a href="login.html" style="color:var(--pink-600);font-weight:700;text-decoration:none;">Login</a>
+    </p>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const username = document.getElementById("username").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const password = document.getElementById("password").value;
+      const avatarInput = document.getElementById("avatar").value.trim();
+
+      if (username.length < 3) {
+        await kmAlert("Username Kurang Panjang", "Gunakan minimal 3 karakter huruf/angka/underscore.", "🐾");
+        return;
+      }
+
+      const db = await getDB();
+      if (db.users.some((u) => u.username === username)) {
+        await kmAlert("Username Terpakai", `Username @${username} sudah terdaftar. Coba yang lain.`, "💗");
+        return;
+      }
+
+      const newUser = {
+        id: "usr_" + Date.now(),
+        name,
+        username,
+        password,
+        bio: "Halo! Baru bergabung di KucingMew 🌸",
+        avatar: avatarInput || `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(username)}&backgroundColor=ffd5dc`,
+        createdAt: Date.now()
+      };
+
+      db.users.push(newUser);
+      db.notifications.unshift({
+        id: "notif_" + Date.now(),
+        toUserId: newUser.id,
+        type: "welcome",
+        title: "Selamat Datang di KucingMew! 🎉",
+        message: `Halo ${name}, akun @${username} berhasil dibuat. Selamat posting foto & ngobrol!`,
+        read: false,
+        createdAt: Date.now()
+      });
+
+      await saveDB(db);
+      localStorage.setItem(SESSION_KEY, newUser.id);
+      await showRealtimeLoading("Mendaftarkan akun & menyiapkan Home...", "index.html");
+    });
+  </script>
+</body>
+</html>
