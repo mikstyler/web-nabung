@@ -18,13 +18,14 @@
     }
     .field { margin-bottom: 13px; }
     .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+    button:disabled { opacity: 0.7; cursor: wait; }
   </style>
 </head>
 <body>
   <div class="auth-box">
     <div style="text-align:center;margin-bottom:18px;">
       <h1 class="brand-name" style="font-size:1.45rem;">Daftar KucingMew</h1>
-      <p style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Akunmu akan tercatat langsung ke database JSON</p>
+      <p style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Akunmu akan tercatat langsung ke database MongoDB</p>
     </div>
 
     <form id="registerForm">
@@ -44,7 +45,7 @@
         <label>URL Foto Profil (Opsional)</label>
         <input type="url" id="avatar" class="input" placeholder="Kosongkan untuk avatar otomatis" />
       </div>
-      <button type="submit" class="btn-pink btn-fx">Buat Akun & Masuk</button>
+      <button type="submit" id="registerSubmitBtn" class="btn-pink btn-fx">Buat Akun & Masuk</button>
     </form>
 
     <p style="text-align:center;font-size:0.84rem;color:var(--muted);margin-top:16px;">
@@ -55,8 +56,14 @@
   <script src="config.js"></script>
   <script src="app.js"></script>
   <script>
+    let isRegisterBusy = false;
+
     document.getElementById("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isRegisterBusy) return;
+
+      const submitBtn = document.getElementById("registerSubmitBtn");
+      const oldBtnText = submitBtn.textContent;
       const name = document.getElementById("name").value.trim();
       const username = document.getElementById("username").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
       const password = document.getElementById("password").value;
@@ -67,36 +74,64 @@
         return;
       }
 
-      const db = await getDB();
-      if (db.users.some((u) => u.username === username)) {
-        await kmAlert("Username Terpakai", `Username @${username} sudah terdaftar. Coba yang lain.`, "💗");
-        return;
+      isRegisterBusy = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Mendaftarkan akun...";
+
+      const loader = createRealtimeLoader("Memeriksa username di database...");
+
+      try {
+        const db = await getDB();
+        if (db.users.some((u) => String(u.username || "").toLowerCase() === username)) {
+          await loader.finish();
+          await kmAlert("Username Terpakai", `Username @${username} sudah terdaftar. Coba yang lain.`, "💗");
+          return;
+        }
+
+        loader.setText("Menyimpan akun baru ke MongoDB...");
+
+        const defaultAvatar =
+          (typeof CONFIG !== "undefined" && CONFIG.DEFAULT_AVATAR) ||
+          `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(username)}&backgroundColor=ffd5dc`;
+
+        const newUser = {
+          id: "usr_" + Date.now(),
+          name,
+          username,
+          password,
+          bio: "Halo! Baru bergabung di KucingMew 🌸",
+          avatar: avatarInput || `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(username)}&backgroundColor=ffd5dc` || defaultAvatar,
+          createdAt: Date.now()
+        };
+
+        db.users.push(newUser);
+        db.notifications.unshift({
+          id: "notif_" + Date.now(),
+          toUserId: newUser.id,
+          type: "welcome",
+          title: "Selamat Datang di KucingMew! 🎉",
+          message: `Halo ${name}, akun @${username} berhasil dibuat. Selamat posting foto & ngobrol!`,
+          read: false,
+          createdAt: Date.now()
+        });
+
+        const saved = await saveDB(db);
+        if (!saved) {
+          loader.remove();
+          return;
+        }
+
+        setSessionUserId(newUser.id);
+        loader.setText("Akun berhasil dibuat, menuju Home...");
+        await loader.finish("index.html");
+      } catch (err) {
+        loader.remove();
+        await kmAlert("Gagal Mendaftar", err.message || "Terjadi kendala saat menyimpan ke database.", "😿");
+      } finally {
+        isRegisterBusy = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldBtnText;
       }
-
-      const newUser = {
-        id: "usr_" + Date.now(),
-        name,
-        username,
-        password,
-        bio: "Halo! Baru bergabung di KucingMew 🌸",
-        avatar: avatarInput || `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(username)}&backgroundColor=ffd5dc`,
-        createdAt: Date.now()
-      };
-
-      db.users.push(newUser);
-      db.notifications.unshift({
-        id: "notif_" + Date.now(),
-        toUserId: newUser.id,
-        type: "welcome",
-        title: "Selamat Datang di KucingMew! 🎉",
-        message: `Halo ${name}, akun @${username} berhasil dibuat. Selamat posting foto & ngobrol!`,
-        read: false,
-        createdAt: Date.now()
-      });
-
-      await saveDB(db);
-      localStorage.setItem(SESSION_KEY, newUser.id);
-      await showRealtimeLoading("Mendaftarkan akun & menyiapkan Home...", "index.html");
     });
   </script>
 </body>
