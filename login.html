@@ -18,6 +18,7 @@
     }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    button:disabled { opacity: 0.7; cursor: wait; }
   </style>
 </head>
 <body>
@@ -41,7 +42,7 @@
         <label>Password</label>
         <input type="password" id="password" class="input" placeholder="Masukkan password" required />
       </div>
-      <button type="submit" class="btn-pink btn-fx">Masuk ke KucingMew</button>
+      <button type="submit" id="loginSubmitBtn" class="btn-pink btn-fx">Masuk ke KucingMew</button>
     </form>
 
     <div id="tgAutoBox" style="display:none;margin-top:12px;">
@@ -58,45 +59,94 @@
   <script src="config.js"></script>
   <script src="app.js"></script>
   <script>
+    let isAuthBusy = false;
+    const defaultAvatar =
+      (typeof CONFIG !== "undefined" && CONFIG.DEFAULT_AVATAR) ||
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=KucingMew&backgroundColor=ffd5dc";
+
     const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
     if (tgUser) {
+      const tgBtn = document.getElementById("tgLoginBtn");
       document.getElementById("tgAutoBox").style.display = "block";
-      document.getElementById("tgLoginBtn").onclick = async () => {
-        const db = await getDB();
-        const tgId = "tg_" + tgUser.id;
-        let user = db.users.find((u) => u.id === tgId);
-        if (!user) {
-          user = {
-            id: tgId,
-            name: tgUser.first_name || "Member Telegram",
-            username: (tgUser.username || "tg_" + tgUser.id).toLowerCase(),
-            password: "",
-            bio: "Member dari Telegram Bot 🐱",
-            avatar: tgUser.photo_url || CONFIG.DEFAULT_AVATAR,
-            createdAt: Date.now()
-          };
-          db.users.push(user);
-          await saveDB(db);
+      tgBtn.onclick = async () => {
+        if (isAuthBusy) return;
+        isAuthBusy = true;
+        tgBtn.disabled = true;
+        const oldText = tgBtn.textContent;
+        tgBtn.textContent = "Menghubungkan Telegram...";
+
+        const loader = createRealtimeLoader("Menyelaraskan akun Telegram...");
+
+        try {
+          const db = await getDB();
+          const tgId = "tg_" + tgUser.id;
+          let user = db.users.find((u) => u.id === tgId);
+          if (!user) {
+            loader.setText("Mendaftarkan akun Telegram baru...");
+            user = {
+              id: tgId,
+              name: tgUser.first_name || "Member Telegram",
+              username: (tgUser.username || "tg_" + tgUser.id).toLowerCase(),
+              password: "",
+              bio: "Member dari Telegram Bot 🐱",
+              avatar: tgUser.photo_url || defaultAvatar,
+              createdAt: Date.now()
+            };
+            db.users.push(user);
+            await saveDB(db);
+          }
+          setSessionUserId(user.id);
+          loader.setText("Berhasil masuk, mengarahkan ke Home...");
+          await loader.finish("index.html");
+        } catch (err) {
+          loader.remove();
+          await kmAlert("Gagal Login Telegram", err.message || "Terjadi kesalahan koneksi.", "😿");
+        } finally {
+          isAuthBusy = false;
+          tgBtn.disabled = false;
+          tgBtn.textContent = oldText;
         }
-        localStorage.setItem(SESSION_KEY, user.id);
-        await showRealtimeLoading("Menyelaraskan akun Telegram...", "index.html");
       };
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isAuthBusy) return;
+
+      const submitBtn = document.getElementById("loginSubmitBtn");
+      const oldBtnText = submitBtn.textContent;
       const uname = document.getElementById("username").value.trim().toLowerCase().replace(/^@/, "");
       const pass = document.getElementById("password").value;
 
-      const db = await getDB();
-      const found = db.users.find((u) => u.username === uname && u.password === pass);
-      if (!found) {
-        await kmAlert("Gagal Masuk", "Username atau password tidak ditemukan di database.", "😿");
-        return;
-      }
+      isAuthBusy = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memeriksa akun...";
 
-      localStorage.setItem(SESSION_KEY, found.id);
-      await showRealtimeLoading("Memuat data & mengecek koneksi jaringan...", "index.html");
+      const loader = createRealtimeLoader("Memeriksa akun di database...");
+
+      try {
+        const db = await getDB();
+        const found = db.users.find(
+          (u) => String(u.username || "").toLowerCase() === uname && u.password === pass
+        );
+
+        if (!found) {
+          await loader.finish();
+          await kmAlert("Gagal Masuk", "Username atau password tidak ditemukan di database.", "😿");
+          return;
+        }
+
+        setSessionUserId(found.id);
+        loader.setText("Memuat data & mengarahkan ke Home...");
+        await loader.finish("index.html");
+      } catch (err) {
+        loader.remove();
+        await kmAlert("Gagal Masuk", err.message || "Cek koneksi jaringan lalu coba lagi.", "😿");
+      } finally {
+        isAuthBusy = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldBtnText;
+      }
     });
   </script>
 </body>
