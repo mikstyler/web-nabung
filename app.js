@@ -263,3 +263,90 @@ function renderChrome(activeTab = "home", unreadCount = 0) {
     document.body.style.paddingBottom = "72px";
   }
 }
+
+function createRealtimeLoader(statusText = "Menghubungkan ke server...") {
+  const startTime = performance.now();
+  let closed = false;
+
+  const existing = document.getElementById("kmRealtimeLoader");
+  if (existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "kmRealtimeLoader";
+  overlay.style.cssText =
+    "position:fixed;inset:0;z-index:99999;background:rgba(36,12,22,0.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;";
+
+  overlay.innerHTML = `
+    <div style="width:100%;max-width:340px;background:#fff;border-radius:24px;padding:22px 20px;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,0.22);border:1.5px solid #ffd1e0;">
+      <div style="width:42px;height:42px;margin:0 auto 12px;border-radius:50%;border:3.5px solid #ffd6e5;border-top-color:#ec4899;animation:kmRtSpin 0.75s linear infinite;"></div>
+      <div id="kmRtTitle" style="font-weight:800;font-size:0.98rem;color:#2b111c;margin-bottom:4px;">${escapeHtml(statusText)}</div>
+      <div id="kmRtMeta" style="font-size:0.76rem;color:#8b5e70;margin-bottom:12px;">Mengukur koneksi... (0.0s)</div>
+      <div style="width:100%;height:7px;background:#ffe4ee;border-radius:999px;overflow:hidden;">
+        <div id="kmRtBar" style="width:18%;height:100%;background:linear-gradient(90deg,#f472b6,#db2777);border-radius:999px;transition:width 0.12s ease;"></div>
+      </div>
+    </div>
+  `;
+
+  if (!document.getElementById("kmRtSpinStyle")) {
+    const style = document.createElement("style");
+    style.id = "kmRtSpinStyle";
+    style.textContent = `@keyframes kmRtSpin { to { transform: rotate(360deg); } }`;
+    document.head.appendChild(style);
+  }
+
+  document.body.appendChild(overlay);
+
+  const titleEl = overlay.querySelector("#kmRtTitle");
+  const metaEl = overlay.querySelector("#kmRtMeta");
+  const barEl = overlay.querySelector("#kmRtBar");
+
+  const timer = setInterval(() => {
+    if (closed) return;
+    const elapsedMs = performance.now() - startTime;
+    const elapsedSec = (elapsedMs / 1000).toFixed(1);
+    const speedLabel =
+      elapsedMs < 700
+        ? "Koneksi cepat"
+        : elapsedMs < 2200
+          ? "Koneksi normal"
+          : "Menunggu respons server...";
+    if (metaEl) metaEl.textContent = `${speedLabel} • ${elapsedSec}s`;
+
+    const ratio = 1 - Math.exp(-elapsedMs / 1400);
+    const pct = Math.min(92, Math.max(18, Math.round(18 + ratio * 74)));
+    if (barEl) barEl.style.width = `${pct}%`;
+  }, 90);
+
+  return {
+    setText(nextText) {
+      if (!closed && titleEl && nextText) {
+        titleEl.textContent = nextText;
+      }
+    },
+    async finish(targetUrl = "") {
+      if (closed) return;
+      closed = true;
+      clearInterval(timer);
+      const totalSec = ((performance.now() - startTime) / 1000).toFixed(2);
+      if (barEl) barEl.style.width = "100%";
+      if (metaEl) metaEl.textContent = `Selesai dalam ${totalSec}s`;
+      await new Promise((r) => setTimeout(r, 140));
+      overlay.remove();
+      if (targetUrl) {
+        window.location.href = targetUrl;
+      }
+    },
+    remove() {
+      if (closed) return;
+      closed = true;
+      clearInterval(timer);
+      overlay.remove();
+    }
+  };
+}
+
+async function showRealtimeLoading(statusText = "Menghubungkan ke server...", targetUrl = "") {
+  const loader = createRealtimeLoader(statusText);
+  await new Promise((r) => setTimeout(r, 260));
+  await loader.finish(targetUrl);
+}
