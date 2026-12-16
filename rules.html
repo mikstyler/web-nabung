@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rules & Panduan — KucingMew</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .rules-hero {
+      background: linear-gradient(135deg, #fff0f5, #ffe0ea);
+      border: 1.5px solid var(--pink-200);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .rules-section-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 14px 4px 8px;
+    }
+    .rule-accordion {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(255, 77, 133, 0.08);
+    }
+    .rule-trigger {
+      width: 100%;
+      background: var(--card);
+      border: none;
+      padding: 14px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .rule-trigger.open {
+      background: var(--pink-100);
+      color: var(--pink-600);
+    }
+    .rule-chevron {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background: var(--pink-100);
+      color: var(--pink-600);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rule-trigger.open .rule-chevron {
+      transform: rotate(180deg);
+      background: #fff;
+    }
+    .rule-panel-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rule-panel-wrap.open {
+      grid-template-rows: 1fr;
+    }
+    .rule-panel-inner {
+      overflow: hidden;
+    }
+    .rule-panel-body {
+      padding: 12px 15px 15px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: #fffafc;
+    }
+    .rule-panel-body ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+    .rule-panel-body li {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="rules-hero">
+      <div style="font-weight:800;font-size:1.05rem;color:var(--text);margin-bottom:4px;">
+        Room Rules & Panduan Fitur KucingMew
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">
+        Ketuk salah satu menu di bawah untuk membuka panel penjelasan lengkap cara penggunaan dan aturan tiap fitur.
+      </div>
+    </div>
+
+    <div class="rules-section-label">Aturan Komunitas</div>
+
+    <div class="rule-accordion">
+      <button type="button" class="rule-trigger btn-fx" onclick="toggleRuleItem(this)">
+        <span>Etika & Keamanan Akun Komunitas</span>
+        <span class="rule-chevron">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="rule-panel-wrap">
+        <div class="rule-panel-inner">
+          <div class="rule-panel-body">
+            Jaga suasana ruang obrolan dan beranda tetap nyaman untuk semua pengguna:
+            <ul>
+              <li>Dilarang menyebarkan spam, tautan berbahaya, penipuan, atau konten yang melanggar hukum.</li>
+              <li>Gunakan bahasa yang sopan dan saling menghargai di komentar, chat global, maupun pesan langsung.</li>
+              <li>Jangan membagikan informasi pribadi sensitif milik sendiri maupun orang lain.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rules-section-label">Panduan Penggunaan Fitur</div>
+
+    <div class="rule-accordion">
+      <button type="button" class="rule-trigger btn-fx" onclick="toggleRuleItem(this)">
+        <span>Cara menggunakan Fitur Chat Global</span>
+        <span class="rule-chevron">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="rule-panel-wrap">
+        <div class="rule-panel-inner">
+          <div class="rule-panel-body">
+            <b>Chat Global</b> adalah ruang obrolan bersama untuk semua member yang terhubung ke database:
+            <ul>
+              <li>Buka tab <b>Chat Global</b> di menu bawah atau dari drawer samping.</li>
+              <li>Ketik pesan pada kolom input lalu tekan tombol kirim untuk mengirim pesan ke ruang publik.</li>
+              <li>Gunakan fitur balasan (<i>reply</i>) bila ingin merespons pesan tertentu agar alur diskusi mudah diikuti.</li>
+              <li>Ketuk profil pengguna bila ingin melihat halaman profil atau memulai pesan pribadi.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-accordion">
+      <button type="button" class="rule-trigger btn-fx" onclick="toggleRuleItem(this)">
+        <span>Cara menggunakan Beranda, Like & Komentar</span>
+        <span class="rule-chevron">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="rule-panel-wrap">
+        <div class="rule-panel-inner">
+          <div class="rule-panel-body">
+            <b>Beranda</b> menampilkan unggahan terbaru dari member:
+            <ul>
+              <li>Tekan tombol <b>Like</b> untuk menyukai postingan, memunculkan efek love, dan menambah jumlah like.</li>
+              <li>Tulis komentar pada kolom di bawah postingan lalu klik <b>Kirim</b> untuk berdiskusi.</li>
+              <li>Klik gambar postingan untuk melihat tampilan penuh lebih jelas.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-accordion">
+      <button type="button" class="rule-trigger btn-fx" onclick="toggleRuleItem(this)">
+        <span>Cara Membuat Postingan & Edit Profil</span>
+        <span class="rule-chevron">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="rule-panel-wrap">
+        <div class="rule-panel-inner">
+          <div class="rule-panel-body">
+            Kelola akun dan unggahanmu melalui tab <b>Profile</b>:
+            <ul>
+              <li>Pilih <b>Edit Profil & Avatar</b> untuk memperbarui nama tampilan, bio, atau foto profil.</li>
+              <li>Pilih jenis unggahan (<b>Post Foto</b>, <b>Post Video</b>, atau <b>Post Teks</b>), isi deskripsi/hashtag, lalu publikasikan.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-accordion">
+      <button type="button" class="rule-trigger btn-fx" onclick="toggleRuleItem(this)">
+        <span>Cara menggunakan Pesan Langsung & Notifikasi</span>
+        <span class="rule-chevron">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="rule-panel-wrap">
+        <div class="rule-panel-inner">
+          <div class="rule-panel-body">
+            Pantau interaksi dan kirim obrolan satu lawan satu:
+            <ul>
+              <li>Buka ikon amplop di pojok atas atau menu <b>Notifikasi</b> untuk melihat info like, komentar, dan aktivitas akun.</li>
+              <li>Buka tab <b>Chat</b> untuk memulai atau melanjutkan pesan langsung dengan pengguna lain.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-accordion">
+      <button type="button" class="rule-trigger btn-fx" onclick="toggleRuleItem(this)">
+        <span>Info Game Menu & Ome TV - Pencarian Jodoh</span>
+        <span class="rule-chevron">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="rule-panel-wrap">
+        <div class="rule-panel-inner">
+          <div class="rule-panel-body">
+            Kategori fitur lanjutan di menu samping:
+            <ul>
+              <li><b>Game Menu:</b> disiapkan untuk permainan interaktif dan hiburan komunitas.</li>
+              <li><b>Ome TV - Pencarian Jodoh:</b> disiapkan untuk fitur pencocokan obrolan baru secara acak dengan tetap menjaga etika dan keamanan.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    function toggleRuleItem(triggerEl) {
+      const accordion = triggerEl.closest(".rule-accordion");
+      const wrap = accordion ? accordion.querySelector(".rule-panel-wrap") : null;
+      if (!wrap) return;
+
+      const willOpen = !wrap.classList.contains("open");
+      triggerEl.classList.toggle("open", willOpen);
+      wrap.classList.toggle("open", willOpen);
+    }
+
+    (async function initRulesPage() {
+      const uid = getSessionUserId();
+      let unread = 0;
+      if (uid) {
+        const db = await getDB({ preferCache: true });
+        unread = (db.notifications || []).filter((n) => n.toUserId === uid && !n.read).length;
+      }
+      renderChrome("home", unread);
+    })();
+  </script>
+</body>
+</html>
