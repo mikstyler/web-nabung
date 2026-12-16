@@ -13,6 +13,7 @@
       overflow: hidden;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
+      position: relative;
     }
     .post-head {
       display: flex;
@@ -162,30 +163,50 @@
   <script>
     let dbCache = null;
     let me = null;
+    const defaultAvatar =
+      (typeof CONFIG !== "undefined" && CONFIG.DEFAULT_AVATAR) ||
+      "https://api.dicebear.com/9.x/adventurer/svg?seed=KucingMew&backgroundColor=ffd5dc";
+
+    function syncSessionUser(uid) {
+      if (!dbCache || !Array.isArray(dbCache.users)) return false;
+      me = dbCache.users.find((u) => u.id === uid) || null;
+      if (!me) {
+        setSessionUserId("");
+        window.location.replace("login.html");
+        return false;
+      }
+      return true;
+    }
 
     async function initHome() {
       const uid = requireAuth();
       if (!uid) return;
 
-      dbCache = await getDB();
-      me = dbCache.users.find((u) => u.id === uid);
-      if (!me) {
-        localStorage.removeItem(SESSION_KEY);
-        window.location.href = "login.html";
-        return;
-      }
+      dbCache = await getDB({
+        preferCache: true,
+        onBackgroundSync: (fresh) => {
+          dbCache = fresh;
+          if (!syncSessionUser(uid)) return;
+          const unread = (dbCache.notifications || []).filter((n) => n.toUserId === uid && !n.read).length;
+          renderChrome("home", unread);
+          renderFeed();
+        }
+      });
 
-      const unread = dbCache.notifications.filter((n) => n.toUserId === uid && !n.read).length;
+      if (!syncSessionUser(uid)) return;
+
+      const unread = (dbCache.notifications || []).filter((n) => n.toUserId === uid && !n.read).length;
       renderChrome("home", unread);
       renderFeed();
     }
 
     function openUserActionModal(targetUserId, fallbackName, fallbackUsername) {
+      if (!me) return;
       if (targetUserId === me.id) {
         window.location.href = "profile.html";
         return;
       }
-      const target = dbCache.users.find((u) => u.id === targetUserId);
+      const target = (dbCache.users || []).find((u) => u.id === targetUserId);
       const displayName = (target && target.name) || fallbackName || "Member";
       const displayHandle = (target && target.username) || fallbackUsername || "member";
 
@@ -193,14 +214,14 @@
       overlay.className = "km-modal-overlay";
       overlay.innerHTML = `
         <div class="km-modal">
-          <img src="${escapeHtml((target && target.avatar) || CONFIG.DEFAULT_AVATAR)}" alt="${escapeHtml(displayName)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2.5px solid var(--pink-400);margin:0 auto 10px;display:block;" />
+          <img src="${escapeHtml((target && target.avatar) || defaultAvatar)}" alt="${escapeHtml(displayName)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2.5px solid var(--pink-400);margin:0 auto 10px;display:block;" />
           <h3>${escapeHtml(displayName)}</h3>
           <p>@${escapeHtml(displayHandle)}</p>
           <div class="user-sheet-btns">
-            <button class="btn-soft btn-fx" id="goVisitProfile">Kunjungi Profile</button>
-            <button class="btn-pink btn-fx" id="goDirectChat">Chat</button>
+            <button type="button" class="btn-soft btn-fx" id="goVisitProfile">Kunjungi Profile</button>
+            <button type="button" class="btn-pink btn-fx" id="goDirectChat">Chat</button>
           </div>
-          <button class="btn-soft btn-fx" id="closeUserSheet" style="width:100%;margin-top:10px;background:#fff;">Tutup</button>
+          <button type="button" class="btn-soft btn-fx" id="closeUserSheet" style="width:100%;margin-top:10px;background:#fff;">Tutup</button>
         </div>
       `;
       document.body.appendChild(overlay);
@@ -217,18 +238,22 @@
 
     function renderFeed() {
       const feed = document.getElementById("feedList");
-      if (!dbCache.posts.length) {
+      if (!feed || !dbCache || !me) return;
+
+      const posts = Array.isArray(dbCache.posts) ? dbCache.posts : [];
+      if (!posts.length) {
         feed.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Belum ada postingan. Klik <b>Profile</b> untuk posting pertama!</div>`;
         return;
       }
 
-      const sorted = [...dbCache.posts].sort((a, b) => b.createdAt - a.createdAt);
+      const sorted = [...posts].sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
       feed.innerHTML = sorted.map((p) => {
-        const isLiked = p.likes.includes(me.id);
-        const authorUser = dbCache.users.find((u) => u.id === p.userId);
-        const avatar = (authorUser && authorUser.avatar) || p.avatar || CONFIG.DEFAULT_AVATAR;
-        const authorName = (authorUser && authorUser.name) || p.name || p.username;
-        const authorHandle = (authorUser && authorUser.username) || p.username;
+        const likes = Array.isArray(p.likes) ? p.likes : [];
+        const isLiked = likes.includes(me.id);
+        const authorUser = (dbCache.users || []).find((u) => u.id === p.userId);
+        const avatar = (authorUser && authorUser.avatar) || p.avatar || defaultAvatar;
+        const authorName = (authorUser && authorUser.name) || p.name || p.username || "Member";
+        const authorHandle = (authorUser && authorUser.username) || p.username || "member";
         const type = p.type || (p.video ? "video" : p.image ? "image" : "text");
 
         let mediaBlock = "";
@@ -265,11 +290,18 @@
             ${mediaBlock}
             <div class="post-body">
               <div class="post-actions">
-                <button class="act-pill btn-fx ${isLiked ? "liked" : ""}" onclick="toggleLike('${escapeHtml(p.id)}')">
-                  <span>${isLiked ? "💗" : "🤍"}</span>
-                  <span>${p.likes.length}</span>
+                <button type="button" class="act-pill btn-fx ${isLiked ? "liked" : ""}" onclick="toggleLike('${escapeHtml(p.id)}', this)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="${isLiked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                  <span>${likes.length}</span>
                 </button>
-                <span class="act-pill">💬 ${(p.comments || []).length}</span>
+                <span class="act-pill">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                  </svg>
+                  <span>${(p.comments || []).length}</span>
+                </span>
               </div>
               <div class="post-caption">
                 <b>@${escapeHtml(authorHandle)}</b> ${formatHashtags(p.caption || "")}
@@ -287,12 +319,18 @@
       }).join("");
     }
 
-    async function toggleLike(postId) {
+    async function toggleLike(postId, btnEl = null) {
+      if (!dbCache || !Array.isArray(dbCache.posts) || !me) return;
       const post = dbCache.posts.find((p) => p.id === postId);
       if (!post) return;
 
+      post.likes = Array.isArray(post.likes) ? post.likes : [];
+      dbCache.notifications = Array.isArray(dbCache.notifications) ? dbCache.notifications : [];
+
       const idx = post.likes.indexOf(me.id);
-      if (idx === -1) {
+      const willLike = idx === -1;
+
+      if (willLike) {
         post.likes.push(me.id);
         if (post.userId !== me.id) {
           dbCache.notifications.unshift({
@@ -305,34 +343,41 @@
             createdAt: Date.now()
           });
         }
-        kmToast("Kamu menyukai postingan", "💗");
+        renderFeed();
+        if (typeof triggerLoveBurst === "function") {
+          triggerLoveBurst(btnEl || document.querySelector(`[data-post-id="${postId}"]`));
+        }
+        kmToast("Kamu menyukai postingan", "♥");
       } else {
         post.likes.splice(idx, 1);
+        renderFeed();
       }
 
       await saveDB(dbCache);
-      renderFeed();
     }
 
     async function addComment(e, postId) {
       e.preventDefault();
+      if (!dbCache || !me) return;
+
       const input = e.target.querySelector("input");
       const text = input.value.trim();
       if (!text) return;
 
-      const post = dbCache.posts.find((p) => p.id === postId);
+      const post = (dbCache.posts || []).find((p) => p.id === postId);
       if (!post) return;
 
-      post.comments = post.comments || [];
+      post.comments = Array.isArray(post.comments) ? post.comments : [];
       post.comments.push({
         id: "c_" + Date.now(),
         userId: me.id,
         username: me.username,
-        avatar: me.avatar || CONFIG.DEFAULT_AVATAR,
+        avatar: me.avatar || defaultAvatar,
         text,
         createdAt: Date.now()
       });
 
+      dbCache.notifications = Array.isArray(dbCache.notifications) ? dbCache.notifications : [];
       if (post.userId !== me.id) {
         dbCache.notifications.unshift({
           id: "notif_" + Date.now(),
@@ -346,9 +391,9 @@
       }
 
       input.value = "";
-      await saveDB(dbCache);
       renderFeed();
-      kmToast("Komentar terkirim", "💬");
+      await saveDB(dbCache);
+      kmToast("Komentar terkirim", "✓");
     }
 
     initHome();
