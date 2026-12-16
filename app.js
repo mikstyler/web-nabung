@@ -9,11 +9,11 @@ const DEFAULT_DB = {
       type: "image",
       userId: "system_kucingmew",
       username: "kucingmew_official",
-      name: "Admin KucingMew 🐾",
+      name: "Admin KucingMew",
       avatar: "https://api.dicebear.com/9.x/adventurer/svg?seed=MewAdmin&backgroundColor=ffd5dc",
       image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800&q=80",
       video: "",
-      caption: "Selamat datang di KucingMew! Database MongoDB sudah aktif untuk semua perangkat 💕 #KucingMew",
+      caption: "Selamat datang di KucingMew! Database MongoDB sudah aktif untuk semua perangkat #KucingMew",
       likes: [],
       comments: [],
       createdAt: Date.now()
@@ -26,7 +26,7 @@ const DEFAULT_DB = {
       username: "kucingmew_official",
       name: "Admin KucingMew",
       avatar: "https://api.dicebear.com/9.x/adventurer/svg?seed=MewAdmin&backgroundColor=ffd5dc",
-      text: "Halo semuanya! Database pusat sudah aktif. Yuk daftar & mulai ngobrol 🐱✨",
+      text: "Halo semuanya! Database pusat sudah aktif. Yuk daftar & mulai ngobrol",
       replyTo: null,
       createdAt: Date.now()
     }
@@ -55,24 +55,53 @@ function normalizeDB(raw) {
   };
 }
 
-async function getDB() {
+function readCachedDB() {
   try {
-    const res = await fetch(`/api/db?t=${Date.now()}`, {
-      method: "GET",
-      cache: "no-store"
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const normalized = normalizeDB(data);
-      localStorage.setItem(DB_LOCAL_KEY, JSON.stringify(normalized));
-      return normalized;
-    }
-  } catch (err) {
-    console.error("Gagal mengambil data dari MongoDB:", err);
+    const cached = localStorage.getItem(DB_LOCAL_KEY);
+    return cached ? normalizeDB(JSON.parse(cached)) : safeClone(DEFAULT_DB);
+  } catch (_) {
+    return safeClone(DEFAULT_DB);
+  }
+}
+
+async function fetchServerDB() {
+  const res = await fetch(`/api/db?t=${Date.now()}`, {
+    method: "GET",
+    cache: "no-store"
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  const normalized = normalizeDB(data);
+  localStorage.setItem(DB_LOCAL_KEY, JSON.stringify(normalized));
+  return normalized;
+}
+
+async function getDB(options = {}) {
+  const { preferCache = true, onBackgroundSync = null } = options;
+  const cached = readCachedDB();
+  const hasCache = Boolean(localStorage.getItem(DB_LOCAL_KEY));
+
+  if (preferCache && hasCache) {
+    fetchServerDB()
+      .then((fresh) => {
+        if (typeof onBackgroundSync === "function") {
+          onBackgroundSync(fresh);
+        }
+      })
+      .catch((err) => {
+        console.warn("Sinkronisasi latar belakang tertunda:", err);
+      });
+    return cached;
   }
 
-  const cached = localStorage.getItem(DB_LOCAL_KEY);
-  return cached ? normalizeDB(JSON.parse(cached)) : safeClone(DEFAULT_DB);
+  try {
+    return await fetchServerDB();
+  } catch (err) {
+    console.error("Gagal mengambil data dari MongoDB:", err);
+    return cached;
+  }
 }
 
 async function saveDB(db) {
@@ -96,7 +125,7 @@ async function saveDB(db) {
     await kmAlert(
       "Gagal Sinkron ke Database",
       err.message || "Pastikan MONGODB_URI sudah benar lalu Redeploy di Vercel.",
-      "⚠️"
+      "!"
     );
     return false;
   }
@@ -117,7 +146,7 @@ function setSessionUserId(userId) {
 function requireAuth() {
   const uid = getSessionUserId();
   if (!uid) {
-    window.location.href = "login.html";
+    window.location.replace("login.html");
     return "";
   }
   return uid;
@@ -134,7 +163,7 @@ function escapeHtml(str) {
 
 function formatHashtags(text) {
   const safe = escapeHtml(text || "");
-  return safe.replace(/(#[a-zA-Z0-9_]+)/g, '<span style="color:var(--pink-600);font-weight:700;">$1</span>');
+  return safe.replace(/(#[a-zA-Z0-9_]+)/g, '<span class="hashtag">$1</span>');
 }
 
 function timeAgo(ts) {
@@ -148,39 +177,50 @@ function timeAgo(ts) {
   return `${hari}h lalu`;
 }
 
-function kmToast(message, icon = "🐾") {
-  let box = document.getElementById("kmToastBox");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "kmToastBox";
-    box.style.cssText =
-      "position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:92vw;";
-    document.body.appendChild(box);
-  }
+// Efek ripple tombol sesuai .btn-fx di style.css
+document.addEventListener("pointerdown", (e) => {
+  const btn = e.target.closest(".btn-fx");
+  if (!btn || btn.disabled) return;
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+  ripple.style.width = `${size}px`;
+  ripple.style.height = `${size}px`;
+  ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+  ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 560);
+});
+
+function kmToast(message, icon = "i") {
+  const existing = document.querySelector(".km-toast");
+  if (existing) existing.remove();
 
   const toast = document.createElement("div");
-  toast.style.cssText =
-    "background:rgba(48,18,30,0.92);color:#fff;padding:9px 14px;border-radius:999px;font-size:0.82rem;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.18);";
+  toast.className = "km-toast";
   toast.innerHTML = `<span>${escapeHtml(icon)}</span><span>${escapeHtml(message)}</span>`;
-  box.appendChild(toast);
+  document.body.appendChild(toast);
 
   setTimeout(() => {
     toast.style.opacity = "0";
-    toast.style.transition = "opacity 0.25s ease";
-    setTimeout(() => toast.remove(), 260);
-  }, 2200);
+    toast.style.transition = "opacity 0.2s ease";
+    setTimeout(() => toast.remove(), 220);
+  }, 2000);
 }
 
-function kmAlert(title, message, icon = "🐱") {
+function kmAlert(title, message, icon = "!") {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "km-modal-overlay";
     overlay.innerHTML = `
       <div class="km-modal">
-        <div style="font-size:1.8rem;margin-bottom:6px;">${escapeHtml(icon)}</div>
+        <div class="km-modal-icon">${escapeHtml(icon)}</div>
         <h3>${escapeHtml(title)}</h3>
         <p>${escapeHtml(message)}</p>
-        <button class="btn-pink btn-fx" id="kmAlertOkBtn" style="width:100%;">OK</button>
+        <div class="km-modal-actions">
+          <button type="button" class="btn-pink btn-fx" id="kmAlertOkBtn">OK</button>
+        </div>
       </div>
     `;
     document.body.appendChild(overlay);
@@ -192,113 +232,237 @@ function kmAlert(title, message, icon = "🐱") {
 }
 
 function openPhotoViewer(src, caption = "") {
-  const overlay = document.createElement("div");
-  overlay.className = "km-modal-overlay";
-  overlay.style.background = "rgba(18, 6, 12, 0.88)";
-  overlay.innerHTML = `
-    <div style="max-width:94vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:10px;">
-      <img src="${escapeHtml(src)}" alt="Preview" style="max-width:100%;max-height:76vh;border-radius:16px;object-fit:contain;background:#1b0910;" />
-      ${caption ? `<div style="color:#fff;font-size:0.85rem;text-align:center;max-width:480px;">${escapeHtml(caption)}</div>` : ""}
-      <button class="btn-soft btn-fx" id="closeKmViewer">Tutup</button>
-    </div>
-  `;
-  document.body.appendChild(overlay);
-  overlay.querySelector("#closeKmViewer").onclick = () => overlay.remove();
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) overlay.remove();
-  });
+  let lb = document.getElementById("kmLightbox");
+  if (!lb) {
+    lb = document.createElement("div");
+    lb.id = "kmLightbox";
+    lb.className = "km-lightbox";
+    lb.innerHTML = `
+      <div class="km-lightbox-bar">
+        <span id="kmLbCaption" style="font-size:0.84rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+        <button type="button" class="btn-soft btn-fx" id="kmLbClose">Tutup</button>
+      </div>
+      <img id="kmLbImg" alt="Preview" />
+    `;
+    document.body.appendChild(lb);
+    lb.querySelector("#kmLbClose").onclick = () => lb.classList.remove("open");
+    lb.addEventListener("click", (e) => {
+      if (e.target === lb) lb.classList.remove("open");
+    });
+  }
+
+  lb.querySelector("#kmLbImg").src = src || "";
+  lb.querySelector("#kmLbCaption").textContent = caption || "";
+  lb.classList.add("open");
+}
+
+function closeDrawerMenu() {
+  const backdrop = document.getElementById("kmDrawerBackdrop");
+  const panel = document.getElementById("kmDrawerPanel");
+  if (backdrop) backdrop.classList.remove("open");
+  if (panel) panel.classList.remove("open");
+}
+
+function openDrawerMenu() {
+  const backdrop = document.getElementById("kmDrawerBackdrop");
+  const panel = document.getElementById("kmDrawerPanel");
+  if (backdrop) backdrop.classList.add("open");
+  if (panel) panel.classList.add("open");
 }
 
 function renderChrome(activeTab = "home", unreadCount = 0) {
   const appTitle = (typeof CONFIG !== "undefined" && CONFIG.APP_NAME) || "KucingMew";
 
-  if (!document.getElementById("kmTopBar")) {
-    const topBar = document.createElement("header");
-    topBar.id = "kmTopBar";
-    topBar.style.cssText =
-      "position:sticky;top:0;z-index:50;background:rgba(255,250,252,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;";
-    topBar.innerHTML = `
-      <a href="index.html" style="text-decoration:none;color:var(--text);font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:8px;">
-        <span>🐾</span>
-        <span>${escapeHtml(appTitle)}</span>
-      </a>
-      <a href="inbox.html" style="text-decoration:none;color:var(--text);font-weight:700;font-size:0.84rem;padding:6px 11px;border-radius:999px;background:var(--pink-100);border:1px solid var(--pink-200);">
-        🔔 Notif${unreadCount > 0 ? ` (${unreadCount})` : ""}
-      </a>
+  if (!document.getElementById("kmDrawerBackdrop")) {
+    const backdrop = document.createElement("div");
+    backdrop.id = "kmDrawerBackdrop";
+    backdrop.className = "drawer-backdrop";
+    backdrop.onclick = closeDrawerMenu;
+    document.body.appendChild(backdrop);
+  }
+
+  if (!document.getElementById("kmDrawerPanel")) {
+    const panel = document.createElement("aside");
+    panel.id = "kmDrawerPanel";
+    panel.className = "drawer-panel";
+    panel.innerHTML = `
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div class="brand">
+            <div class="brand-logo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+                <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
+              </svg>
+            </div>
+            <span class="brand-name">${escapeHtml(appTitle)}</span>
+          </div>
+          <button type="button" class="icon-btn btn-fx" id="kmDrawerCloseBtn" aria-label="Tutup Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <a href="index.html" class="drawer-item">
+          <span class="drawer-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </span>
+          <span>Beranda</span>
+        </a>
+        <a href="chat-global.html" class="drawer-item">
+          <span class="drawer-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </span>
+          <span>Chat Global</span>
+        </a>
+        <a href="chat.html" class="drawer-item">
+          <span class="drawer-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span>Pesan Langsung</span>
+        </a>
+        <a href="inbox.html" class="drawer-item">
+          <span class="drawer-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </span>
+          <span>Notifikasi</span>
+        </a>
+        <a href="profile.html" class="drawer-item">
+          <span class="drawer-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+          </span>
+          <span>Profil Saya</span>
+        </a>
+      </div>
+
+      <div style="font-size:0.75rem;color:var(--muted);text-align:center;">
+        ${escapeHtml(appTitle)} • Terhubung MongoDB
+      </div>
     `;
-    document.body.insertBefore(topBar, document.body.firstChild);
-  } else {
-    const notifLink = document.querySelector('#kmTopBar a[href="inbox.html"]');
-    if (notifLink) {
-      notifLink.textContent = `🔔 Notif${unreadCount > 0 ? ` (${unreadCount})` : ""}`;
-    }
+    document.body.appendChild(panel);
+    panel.querySelector("#kmDrawerCloseBtn").onclick = closeDrawerMenu;
   }
 
-  if (!document.getElementById("kmBottomNav")) {
-    const nav = document.createElement("nav");
-    nav.id = "kmBottomNav";
-    nav.style.cssText =
-      "position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,250,252,0.95);backdrop-filter:blur(10px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px;";
+  let header = document.querySelector("header.topbar");
+  if (!header) {
+    header = document.createElement("header");
+    header.className = "topbar";
+    document.body.insertBefore(header, document.body.firstChild);
+  }
 
-    const items = [
-      { key: "home", label: "Home", icon: "🏠", href: "index.html" },
-      { key: "global", label: "Global", icon: "🌐", href: "chat-global.html" },
-      { key: "chat", label: "Chat", icon: "💬", href: "chat.html" },
-      { key: "profile", label: "Profile", icon: "🐱", href: "profile.html" }
-    ];
+  header.innerHTML = `
+    <div class="topbar-left">
+      <button type="button" class="icon-btn btn-fx" id="kmMenuBtn" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+        </svg>
+      </button>
+      <a href="index.html" class="brand">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+            <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
+          </svg>
+        </div>
+        <span class="brand-name">${escapeHtml(appTitle)}</span>
+      </a>
+    </div>
 
-    nav.innerHTML = items
-      .map((item) => {
-        const active = item.key === activeTab;
-        return `
-          <a href="${item.href}" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:12px;color:${active ? "var(--pink-600)" : "var(--muted)"};font-weight:${active ? "800" : "600"};font-size:0.74rem;">
-            <span style="font-size:1rem;">${item.icon}</span>
-            <span>${item.label}</span>
-          </a>
-        `;
-      })
-      .join("");
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a href="inbox.html" class="icon-btn btn-fx" aria-label="Notifikasi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </svg>
+        ${unreadCount > 0 ? `<span class="badge-dot">${unreadCount > 99 ? "99+" : unreadCount}</span>` : ""}
+      </a>
+      <button type="button" class="icon-btn btn-fx" id="kmMoreBtn" aria-label="Opsi Lainnya">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/>
+        </svg>
+      </button>
+    </div>
+  `;
 
+  header.querySelector("#kmMenuBtn").onclick = openDrawerMenu;
+  header.querySelector("#kmMoreBtn").onclick = async () => {
+    await kmAlert(
+      appTitle,
+      "Gunakan menu navigasi di bawah untuk berpindah ke Home, Chat Global, Chat, atau Profile.",
+      "i"
+    );
+  };
+
+  let nav = document.querySelector("nav.bottom-nav");
+  if (!nav) {
+    nav = document.createElement("nav");
+    nav.className = "bottom-nav";
     document.body.appendChild(nav);
-    document.body.style.paddingBottom = "72px";
   }
+
+  const navItems = [
+    {
+      key: "home",
+      label: "Home",
+      href: "index.html",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`
+    },
+    {
+      key: "global",
+      label: "Chat Global",
+      href: "chat-global.html",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+    },
+    {
+      key: "chat",
+      label: "Chat",
+      href: "chat.html",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`
+    },
+    {
+      key: "profile",
+      label: "Profile",
+      href: "profile.html",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>`
+    }
+  ];
+
+  nav.innerHTML = navItems
+    .map(
+      (item) => `
+      <a href="${item.href}" class="nav-item btn-fx ${item.key === activeTab ? "active" : ""}">
+        ${item.svg}
+        <span>${item.label}</span>
+      </a>
+    `
+    )
+    .join("");
 }
 
 function createRealtimeLoader(statusText = "Menghubungkan ke server...") {
   const startTime = performance.now();
   let closed = false;
 
-  const existing = document.getElementById("kmRealtimeLoader");
+  const existing = document.querySelector(".rt-loader");
   if (existing) existing.remove();
 
-  const overlay = document.createElement("div");
-  overlay.id = "kmRealtimeLoader";
-  overlay.style.cssText =
-    "position:fixed;inset:0;z-index:99999;background:rgba(36,12,22,0.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;";
-
-  overlay.innerHTML = `
-    <div style="width:100%;max-width:340px;background:#fff;border-radius:24px;padding:22px 20px;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,0.22);border:1.5px solid #ffd1e0;">
-      <div style="width:42px;height:42px;margin:0 auto 12px;border-radius:50%;border:3.5px solid #ffd6e5;border-top-color:#ec4899;animation:kmRtSpin 0.75s linear infinite;"></div>
-      <div id="kmRtTitle" style="font-weight:800;font-size:0.98rem;color:#2b111c;margin-bottom:4px;">${escapeHtml(statusText)}</div>
-      <div id="kmRtMeta" style="font-size:0.76rem;color:#8b5e70;margin-bottom:12px;">Mengukur koneksi... (0.0s)</div>
-      <div style="width:100%;height:7px;background:#ffe4ee;border-radius:999px;overflow:hidden;">
-        <div id="kmRtBar" style="width:18%;height:100%;background:linear-gradient(90deg,#f472b6,#db2777);border-radius:999px;transition:width 0.12s ease;"></div>
-      </div>
+  const loader = document.createElement("div");
+  loader.className = "rt-loader";
+  loader.innerHTML = `
+    <div class="rt-paw">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+        <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
+      </svg>
     </div>
+    <div id="rtStatusText" style="font-weight:800;font-size:1rem;color:var(--text);">${escapeHtml(statusText)}</div>
+    <div class="rt-bar-wrap">
+      <div class="rt-bar-fill" id="rtBarFill"></div>
+    </div>
+    <div id="rtMetaText" style="font-size:0.78rem;color:var(--muted);">Mengukur koneksi... (0.0s)</div>
   `;
+  document.body.appendChild(loader);
 
-  if (!document.getElementById("kmRtSpinStyle")) {
-    const style = document.createElement("style");
-    style.id = "kmRtSpinStyle";
-    style.textContent = `@keyframes kmRtSpin { to { transform: rotate(360deg); } }`;
-    document.head.appendChild(style);
-  }
-
-  document.body.appendChild(overlay);
-
-  const titleEl = overlay.querySelector("#kmRtTitle");
-  const metaEl = overlay.querySelector("#kmRtMeta");
-  const barEl = overlay.querySelector("#kmRtBar");
+  const statusEl = loader.querySelector("#rtStatusText");
+  const barEl = loader.querySelector("#rtBarFill");
+  const metaEl = loader.querySelector("#rtMetaText");
 
   const timer = setInterval(() => {
     if (closed) return;
@@ -312,15 +476,15 @@ function createRealtimeLoader(statusText = "Menghubungkan ke server...") {
           : "Menunggu respons server...";
     if (metaEl) metaEl.textContent = `${speedLabel} • ${elapsedSec}s`;
 
-    const ratio = 1 - Math.exp(-elapsedMs / 1400);
+    const ratio = 1 - Math.exp(-elapsedMs / 1300);
     const pct = Math.min(92, Math.max(18, Math.round(18 + ratio * 74)));
     if (barEl) barEl.style.width = `${pct}%`;
-  }, 90);
+  }, 80);
 
   return {
     setText(nextText) {
-      if (!closed && titleEl && nextText) {
-        titleEl.textContent = nextText;
+      if (!closed && statusEl && nextText) {
+        statusEl.textContent = nextText;
       }
     },
     async finish(targetUrl = "") {
@@ -330,8 +494,8 @@ function createRealtimeLoader(statusText = "Menghubungkan ke server...") {
       const totalSec = ((performance.now() - startTime) / 1000).toFixed(2);
       if (barEl) barEl.style.width = "100%";
       if (metaEl) metaEl.textContent = `Selesai dalam ${totalSec}s`;
-      await new Promise((r) => setTimeout(r, 140));
-      overlay.remove();
+      await new Promise((r) => setTimeout(r, 120));
+      loader.remove();
       if (targetUrl) {
         window.location.href = targetUrl;
       }
@@ -340,13 +504,13 @@ function createRealtimeLoader(statusText = "Menghubungkan ke server...") {
       if (closed) return;
       closed = true;
       clearInterval(timer);
-      overlay.remove();
+      loader.remove();
     }
   };
 }
 
 async function showRealtimeLoading(statusText = "Menghubungkan ke server...", targetUrl = "") {
   const loader = createRealtimeLoader(statusText);
-  await new Promise((r) => setTimeout(r, 260));
+  await new Promise((r) => setTimeout(r, 200));
   await loader.finish(targetUrl);
 }
