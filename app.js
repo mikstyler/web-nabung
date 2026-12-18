@@ -387,9 +387,9 @@ function renderChrome(activeTab, unreadCount) {
       closeDrawerMenu();
       await kmAlert("Game Menu", "Fitur Game Menu sedang disiapkan untuk pembaruan berikutnya.", "i");
     };
-    panel.querySelector("#kmOmeTvBtn").onclick = async function () {
+    panel.querySelector("#kmOmeTvBtn").onclick = function () {
       closeDrawerMenu();
-      await kmAlert("Ome TV - Pencarian Jodoh", "Fitur Ome TV - Pencarian Jodoh segera hadir di KucingMew.", "i");
+      window.location.href = "ometv.html";
     };
   }
 
