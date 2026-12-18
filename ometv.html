@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ome TV — KucingMew</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .ometv-stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .video-box {
+      position: relative;
+      background: #1b0910;
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      min-height: 230px;
+      box-shadow: var(--shadow);
+    }
+    .video-box video {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      display: block;
+      background: #1b0910;
+    }
+    .video-box.mirror video {
+      transform: scaleX(-1);
+    }
+    .remote-blur-active video {
+      filter: blur(22px) saturate(1.1);
+      transform: scale(1.06);
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+    .remote-blur-done video {
+      filter: blur(0px);
+      transform: scale(1);
+      transition: filter 0.45s ease, transform 0.45s ease;
+    }
+    .video-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(36, 12, 22, 0.72);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 5;
+    }
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      color: #ffe4ee;
+      background: radial-gradient(circle at top, rgba(255, 117, 159, 0.22), rgba(27, 9, 16, 0.96));
+      z-index: 4;
+    }
+    .video-placeholder.hidden {
+      display: none;
+    }
+    .ometv-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .ometv-controls button {
+      padding: 11px 8px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+    .btn-stop {
+      background: #fff;
+      color: var(--pink-600);
+    }
+    .btn-next {
+      background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
+      color: #fff;
+      border: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div>
+        <div style="font-weight:800;font-size:1rem;">Ome TV - Pencarian Jodoh</div>
+        <div id="matchStatus" style="font-size:0.78rem;color:var(--muted);">Siap menyalakan kamera & mencari antrean nyata</div>
+      </div>
+      <span id="pingBadge" class="btn-soft" style="padding:6px 10px;font-size:0.74rem;">RTT: -</span>
+    </div>
+
+    <div class="ometv-stage">
+      <div class="video-box" id="remoteBox">
+        <span class="video-tag">Kamera Lawan</span>
+        <video id="remoteVideo" autoplay playsinline></video>
+        <div class="video-placeholder" id="remotePlaceholder">
+          <div style="font-weight:800;font-size:0.95rem;margin-bottom:4px;" id="remoteTitle">Belum ada lawan terhubung</div>
+          <div style="font-size:0.78rem;opacity:0.85;max-width:280px;" id="remoteDesc">
+            Tekan <b>Lanjut</b> untuk masuk ke antrean. Jika tidak ada pengguna lain yang aktif mencari, tidak akan dipasangkan dengan siapa pun.
+          </div>
+        </div>
+      </div>
+
+      <div class="video-box mirror" id="localBox">
+        <span class="video-tag" id="localTag">Kamera Kamu (Depan)</span>
+        <video id="localVideo" autoplay playsinline muted></video>
+        <div class="video-placeholder" id="localPlaceholder">
+          <div style="font-weight:700;font-size:0.88rem;">Kamera belum aktif</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:12px;">
+      <div class="ometv-controls">
+        <button type="button" class="btn-soft btn-fx" id="flipCamBtn">Putar Kam</button>
+        <button type="button" class="btn-soft btn-fx" id="muteMicBtn">Mic: On</button>
+        <button type="button" class="btn-stop btn-fx" id="stopBtn">Stop</button>
+        <button type="button" class="btn-next btn-fx" id="nextBtn">Lanjut</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const SIGNAL_ENDPOINT = window.OMETV_SIGNAL_URL || "/api/ometv"; // Hubungkan ke server WebRTC signaling nyata
+    let localStream = null;
+    let facingMode = "user";
+    let micMuted = false;
+    let searching = false;
+    let peerConnection = null;
+    let pollTimer = null;
+
+    const localVideo = document.getElementById("localVideo");
+    const remoteVideo = document.getElementById("remoteVideo");
+    const localBox = document.getElementById("localBox");
+    const remoteBox = document.getElementById("remoteBox");
+    const localPlaceholder = document.getElementById("localPlaceholder");
+    const remotePlaceholder = document.getElementById("remotePlaceholder");
+    const matchStatus = document.getElementById("matchStatus");
+    const remoteTitle = document.getElementById("remoteTitle");
+    const remoteDesc = document.getElementById("remoteDesc");
+    const pingBadge = document.getElementById("pingBadge");
+
+    async function startLocalCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        await kmAlert("Kamera Tidak Didukung", "Browser tidak mendukung akses kamera langsung.", "!");
+        return false;
+      }
+      if (localStream) {
+        localStream.getTracks().forEach((t) => t.stop());
+      }
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode },
+          audio: true
+        });
+        localStream.getAudioTracks().forEach((t) => { t.enabled = !micMuted; });
+        localVideo.srcObject = localStream;
+        localBox.classList.toggle("mirror", facingMode === "user");
+        document.getElementById("localTag").textContent =
+          facingMode === "user" ? "Kamera Kamu (Depan)" : "Kamera Kamu (Belakang)";
+        localPlaceholder.classList.add("hidden");
+        return true;
+      } catch (err) {
+        await kmAlert("Izin Kamera Ditolak", err.message || "Aktifkan izin kamera & mikrofon di browser.", "!");
+        return false;
+      }
+    }
+
+    async function measureNetworkBlurMs() {
+      const t0 = performance.now();
+      try {
+        await fetch(`/api/db?ping=${Date.now()}`, { cache: "no-store" });
+      } catch (_) {}
+      const rtt = Math.round(performance.now() - t0);
+      pingBadge.textContent = `RTT: ${rtt}ms`;
+      // Durasi blur 1-2 detik menyesuaikan latensi jaringan lawan/server
+      return Math.min(2000, Math.max(1000, 1000 + rtt * 1.5));
+    }
+
+    async function attachRemoteStreamWithBlur(stream) {
+      remoteVideo.srcObject = stream;
+      remotePlaceholder.classList.add("hidden");
+      remoteBox.classList.remove("remote-blur-done");
+      remoteBox.classList.add("remote-blur-active");
+
+      const blurMs = await measureNetworkBlurMs();
+      matchStatus.textContent = `Terhubung! Menyaring blur ${(blurMs / 1000).toFixed(1)}s...`;
+
+      await new Promise((r) => setTimeout(r, blurMs));
+      remoteBox.classList.remove("remote-blur-active");
+      remoteBox.classList.add("remote-blur-done");
+      matchStatus.textContent = "Terhubung secara langsung";
+    }
+
+    function cleanupPeer() {
+      if (peerConnection) {
+        peerConnection.close();
+        peerConnection = null;
+      }
+      remoteVideo.srcObject = null;
+      remoteBox.classList.remove("remote-blur-active", "remote-blur-done");
+      remotePlaceholder.classList.remove("hidden");
+    }
+
+    async function pollRealMatchmaking() {
+      const uid = getSessionUserId() || "guest_" + Date.now();
+      try {
+        const res = await fetch(`${SIGNAL_ENDPOINT}?uid=${encodeURIComponent(uid)}`, {
+          method: "GET",
+          cache: "no-store"
+        });
+        if (!res.ok) {
+          remoteTitle.textContent = "Server signaling belum aktif";
+          remoteDesc.textContent = "Pasang backend WebRTC signaling (/api/ometv atau WebSocket) agar antrean nyata antar-user berjalan.";
+          return;
+        }
+        const data = await res.json();
+        if (!data || !data.matched) {
+          remoteTitle.textContent = "Menunggu pengguna lain...";
+          remoteDesc.textContent = "Belum ada orang lain yang sedang mencari di Ome TV saat ini.";
+        }
+      } catch (_) {
+        remoteTitle.textContent = "Antrean kosong / offline";
+        remoteDesc.textContent = "Tidak ada lawan aktif yang terhubung ke server signaling.";
+      }
+    }
+
+    async function handleNext() {
+      cleanupPeer();
+      const camOk = await startLocalCamera();
+      if (!camOk) return;
+
+      searching = true;
+      matchStatus.textContent = "Mencari lawan acak di antrean...";
+      remoteTitle.textContent = "Mencari lawan...";
+      remoteDesc.textContent = "Menunggu user lain yang menekan Lanjut.";
+
+      clearInterval(pollTimer);
+      await measureNetworkBlurMs();
+      await pollRealMatchmaking();
+      pollTimer = setInterval(() => {
+        if (searching) pollRealMatchmaking();
+      }, 2500);
+    }
+
+    function handleStop() {
+      searching = false;
+      clearInterval(pollTimer);
+      cleanupPeer();
+      if (localStream) {
+        localStream.getTracks().forEach((t) => t.stop());
+        localStream = null;
+      }
+      localVideo.srcObject = null;
+      localPlaceholder.classList.remove("hidden");
+      matchStatus.textContent = "Sesi dihentikan";
+      remoteTitle.textContent = "Sesi dihentikan";
+      remoteDesc.textContent = "Tekan Lanjut untuk menyalakan kamera dan masuk antrean lagi.";
+    }
+
+    document.getElementById("flipCamBtn").onclick = async () => {
+      facingMode = facingMode === "user" ? "environment" : "user";
+      await startLocalCamera();
+    };
+
+    document.getElementById("muteMicBtn").onclick = (e) => {
+      micMuted = !micMuted;
+      if (localStream) {
+        localStream.getAudioTracks().forEach((t) => { t.enabled = !micMuted; });
+      }
+      e.currentTarget.textContent = micMuted ? "Mic: Off" : "Mic: On";
+    };
+
+    document.getElementById("stopBtn").onclick = handleStop;
+    document.getElementById("nextBtn").onclick = handleNext;
+
+    window.addEventListener("beforeunload", handleStop);
+
+    (async function initOmeTv() {
+      const uid = requireAuth();
+      if (!uid) return;
+      const db = await getDB({ preferCache: true });
+      const unread = (db.notifications || []).filter((n) => n.toUserId === uid && !n.read).length;
+      renderChrome("home", unread);
+      await measureNetworkBlurMs();
+    })();
+  </script>
+</body>
+</html>
